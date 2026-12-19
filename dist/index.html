@@ -1,0 +1,2535 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PC Builder Offline 2.1</title>
+  <link rel="icon" type="image/png" href="./pc-builder-icon.png" />
+  <meta name="theme-color" content="#080b16" />
+  <link rel="apple-touch-icon" href="./pc-builder-icon.png" />
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #181c26;
+      --surface-2: #222836;
+      --surface-3: #2b3244;
+      --border: #2f374a;
+      --text: #e8ecf4;
+      --muted: #9aa4b8;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.16);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --kit: #a855f7;
+      --kit-soft: rgba(168, 85, 247, 0.18);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ===== HEADER ===== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 17, 23, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    .profile-pill select {
+      background: transparent;
+      border: none;
+      outline: none;
+      font-weight: 600;
+      color: var(--text);
+      max-width: 150px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      flex-shrink: 0;
+      font-size: 18px;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+      background: var(--surface-3);
+    }
+
+    /* ===== MAIN ===== */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 14px 14px 92px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .total-banner {
+      background: linear-gradient(135deg, #1b2436 0%, #161d2b 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .total-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .total-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: #fff;
+      margin: 2px 0 8px;
+    }
+
+    .setup-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .setup-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-sm { min-height: 34px; padding: 6px 10px; font-size: 13px; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-success { background: var(--success-soft); border-color: rgba(34,197,94,0.4); color: #86efac; }
+    .btn-warning { background: var(--warning-soft); border-color: rgba(245,158,11,0.4); color: #fcd34d; }
+    .btn-danger { background: var(--danger-soft); border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+    .btn-kit { background: var(--kit-soft); border-color: rgba(168,85,247,0.45); color: #d8b4fe; }
+    .btn-block { width: 100%; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .badge-rep { background: var(--success-soft); color: #86efac; border: 1px solid rgba(34,197,94,0.35); }
+    .badge-kit { background: var(--kit-soft); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.4); }
+    .badge-warn { background: var(--warning-soft); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+    .badge-muted { background: var(--surface-3); color: var(--muted); }
+    .badge-accent { background: var(--accent-soft); color: #93c5fd; border: 1px solid rgba(59,130,246,0.35); }
+
+    /* ===== COMPONENT LIST ===== */
+    .comp-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      overflow: hidden;
+      transition: opacity 0.2s, border-color 0.2s;
+    }
+
+    .comp-card.disabled {
+      opacity: 0.52;
+    }
+
+    .comp-card.has-conflict {
+      border-color: var(--warning);
+    }
+
+    .comp-summary {
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .comp-summary:active {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .comp-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .comp-slot-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 2px;
+    }
+
+    .comp-slot {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .comp-model {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .comp-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .comp-price-col {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .comp-price {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .comp-price.kit-covered {
+      color: #d8b4fe;
+      font-size: 13px;
+    }
+
+    .comp-body {
+      border-top: 1px solid var(--border);
+      padding: 12px 14px;
+      background: rgba(15, 17, 23, 0.45);
+    }
+
+    .conflict-box {
+      background: var(--warning-soft);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .offer-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .offer-item.is-rep {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .offer-item.is-kit.is-rep {
+      border-color: var(--kit);
+      background: rgba(168, 85, 247, 0.12);
+    }
+
+    .offer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .offer-store {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .offer-price {
+      font-weight: 800;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+
+    .offer-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    .offer-meta a {
+      color: #93c5fd;
+      text-decoration: none;
+    }
+
+    .offer-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    /* ===== STATS GRID ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .stats-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-3);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      border-radius: 999px;
+      transition: width 0.25s;
+    }
+
+    /* ===== FORMS ===== */
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: var(--text);
+      outline: none;
+      font-size: 15px;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+    .kit-slots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    /* ===== BOTTOM NAV ===== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(15, 17, 23, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 4px;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .nav-btn.active {
+      color: #fff;
+      background: var(--surface-2);
+    }
+
+    .nav-icon { font-size: 18px; }
+
+    /* ===== DRAWER ===== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.65);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .drawer {
+      width: min(320px, 88vw);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .drawer-item {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .drawer-item.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .drawer-item-title { font-weight: 700; font-size: 15px; }
+    .drawer-item-price { font-size: 13px; color: #86efac; font-weight: 700; margin-top: 2px; }
+
+    /* ===== MODAL ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px 18px 0 0;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    @media (min-width: 640px) {
+      .modal { border-radius: 18px; }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .notice {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      margin-bottom: 12px;
+    }
+
+    .sale-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .sale-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .muted { color: var(--muted); }
+    .text-success { color: #86efac; }
+    .text-danger { color: #fca5a5; }
+    .text-warning { color: #fcd34d; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12.5px; }
+
+    /* PC BUILDER 2.0 — identidade visual */
+    :root{--bg:#070912;--surface:#101525;--surface-2:#171f34;--surface-3:#222d49;--border:#29365a;--accent:#8b5cf6;--accent-soft:rgba(139,92,246,.17);--success:#22d3a6;--kit:#a78bfa;--shadow:0 14px 36px rgba(0,0,0,.42)}
+    body{background:radial-gradient(ellipse at 12% -10%,rgba(109,40,217,.22),transparent 38%),radial-gradient(ellipse at 100% 0%,rgba(14,165,233,.13),transparent 34%),var(--bg)}
+    .app-header{background:rgba(7,9,18,.88);border-bottom-color:rgba(139,92,246,.25);backdrop-filter:blur(18px)}
+    .card,.comp-card,.sale-card,.total-banner{background:linear-gradient(145deg,rgba(22,30,51,.96),rgba(12,17,31,.98));border:1px solid rgba(139,92,246,.18);box-shadow:var(--shadow)}
+    .total-banner{background:linear-gradient(120deg,rgba(76,29,149,.45),rgba(8,47,73,.38)),var(--surface);border:1px solid rgba(139,92,246,.38);position:relative;overflow:hidden}
+    .total-banner:after{content:"";position:absolute;width:190px;height:190px;right:-70px;top:-100px;border:1px solid rgba(34,211,238,.28);border-radius:50%;box-shadow:0 0 0 18px rgba(34,211,238,.035),0 0 0 38px rgba(139,92,246,.04);pointer-events:none}
+    .btn-primary{background:linear-gradient(120deg,#7c3aed,#2563eb);box-shadow:0 5px 18px rgba(124,58,237,.25)}
+    .btn{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+    .btn:active{transform:scale(.97)}
+    .comp-card{overflow:hidden;transition:border-color .2s,transform .2s}
+    .comp-card:hover{border-color:rgba(139,92,246,.55);transform:translateY(-1px)}
+    .comp-body{animation:slideReveal .24s ease both;transform-origin:top}
+    @keyframes slideReveal{from{opacity:0;transform:translateY(-8px);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:translateY(0);clip-path:inset(0 0 0 0)}}
+    .spec-section{padding:12px;margin:12px 0;border:1px solid rgba(139,92,246,.22);border-radius:14px;background:rgba(9,14,28,.55)}
+    .spec-section-title{font-size:11px;letter-spacing:.16em;font-weight:800;color:#a78bfa;margin-bottom:12px}
+    .input:focus,.textarea:focus,.select:focus{border-color:#8b5cf6!important;box-shadow:0 0 0 3px rgba(139,92,246,.14);outline:none}
+    textarea{white-space:pre-wrap}
+    .offer-item{white-space:pre-wrap}
+    .badge-kit{background:rgba(139,92,246,.18);color:#c4b5fd}
+    @media(min-width:760px){#mainContent{max-width:1000px;margin:0 auto}.comp-card{border-radius:16px}}
+
+
+
+    /* Compatibilidade e catálogo local */
+    .compat-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+    .compat-stat{padding:12px 8px;border:1px solid var(--border);border-radius:12px;background:rgba(10,15,29,.65);text-align:center}
+    .compat-stat strong{display:block;font-size:22px;line-height:1.2}
+    .compat-item{padding:13px;border:1px solid var(--border);border-radius:12px;background:rgba(10,15,29,.58);margin:9px 0}
+    .compat-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .status-pill{font-size:11px;font-weight:800;padding:4px 8px;border-radius:99px;white-space:nowrap}
+    .status-ok{color:#86efac;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.3)}
+    .status-warn{color:#fcd34d;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.3)}
+    .status-bad{color:#fca5a5;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.3)}
+    .status-unknown{color:#cbd5e1;background:rgba(148,163,184,.12);border:1px solid rgba(148,163,184,.25)}
+    .catalog-item{padding:12px;border:1px solid var(--border);border-radius:12px;background:rgba(10,15,29,.58);margin:8px 0}
+    .catalog-item small{color:var(--muted)}
+    .catalog-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    @media(max-width:390px){.nav-btn{font-size:10px;padding-left:1px;padding-right:1px}.nav-icon{font-size:16px}.catalog-grid{grid-template-columns:1fr}}
+
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="profile-pill" title="Trocar perfil">
+        <span style="color:var(--muted);">Perfil:</span>
+        <select id="profileSelect"></select>
+      </div>
+      <button class="icon-btn" id="btnManageProfiles" title="Gerenciar perfis">⚙️</button>
+    </div>
+    <button class="icon-btn" id="btnOpenDrawer" title="Lista de setups">☰</button>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="container" id="mainContent"></main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="setup">
+      <span class="nav-icon">🖥️</span>
+      <span>Setup</span>
+    </button>
+    <button class="nav-btn" data-tab="compat">
+      <span class="nav-icon">🧩</span>
+      <span>Compat.</span>
+    </button>
+    <button class="nav-btn" data-tab="catalog">
+      <span class="nav-icon">🗃️</span>
+      <span>Catálogo</span>
+    </button>
+    <button class="nav-btn" data-tab="sales">
+      <span class="nav-icon">💰</span>
+      <span>Vendas</span>
+    </button>
+    <button class="nav-btn" data-tab="ref">
+      <span class="nav-icon">📚</span>
+      <span>Referência</span>
+    </button>
+    <button class="nav-btn" data-tab="backup">
+      <span class="nav-icon">💾</span>
+      <span>Backup</span>
+    </button>
+  </nav>
+
+  <!-- SETUPS DRAWER -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop">
+    <aside class="drawer">
+      <div class="modal-header">
+        <h3 class="modal-title">Setups do Perfil</h3>
+        <button class="icon-btn" id="btnCloseDrawer">✕</button>
+      </div>
+      <button class="btn btn-primary btn-block" id="btnNewSetupDrawer" style="margin-bottom:12px;">+ Novo Setup</button>
+      <div id="drawerSetupList"></div>
+    </aside>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal" id="modalBox"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast hidden" id="toast"></div>
+
+  <!-- HIDDEN FILE INPUT FOR IMPORT -->
+  <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+
+  <script>
+    /* =====================================================================
+       PC BUILDER OFFLINE - ESTADO, UTILITÁRIOS E PERSISTÊNCIA
+       ===================================================================== */
+    const STORAGE_KEY = 'pc_builder_offline_v1';
+
+    const DEFAULT_SLOTS = [
+      'Processador',
+      'Placa de vídeo',
+      'Placa-mãe',
+      'Memória RAM',
+      'Fonte',
+      'Cooler da CPU',
+      'Kit de Fans',
+      'Gabinete',
+      'SSD/HD',
+      'Monitor',
+      'Teclado',
+      'Mouse'
+    ];
+
+    function uid() {
+      return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    }
+
+    function createEmptyComponent(slotName) {
+      return {
+        id: uid(),
+        slot: slotName,
+        model: '',
+        notes: '',
+        disabled: false,
+        repOfferId: null,
+        offers: [],
+        specs: {}
+      };
+    }
+
+    function createEmptySetup(name) {
+      return {
+        id: uid(),
+        name: name || 'Novo Setup',
+        components: DEFAULT_SLOTS.map(createEmptyComponent)
+      };
+    }
+
+    function createEmptyProfile(name) {
+      const setup = createEmptySetup('Setup Principal');
+      return {
+        id: uid(),
+        name: name || 'Realista',
+        activeSetupId: setup.id,
+        goalSetupId: setup.id,
+        setups: [setup],
+        sales: []
+      };
+    }
+
+    function createInitialState() {
+      const p1 = createEmptyProfile('Realista');
+      return {
+        activeProfileId: p1.id,
+        profiles: [p1],
+        referenceText: ''
+      };
+    }
+
+    let state = loadState();
+    if (!Array.isArray(state.hardwareCatalog)) state.hardwareCatalog = [];
+    let currentTab = 'setup';
+    let expandedCompId = null;
+    let refSearch = '';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.profiles) || parsed.profiles.length === 0) {
+          return createInitialState();
+        }
+        return parsed;
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Erro ao salvar no navegador.');
+      }
+    }
+
+    function getActiveProfile() {
+      let p = state.profiles.find(x => x.id === state.activeProfileId);
+      if (!p) {
+        p = state.profiles[0];
+        state.activeProfileId = p.id;
+      }
+      return p;
+    }
+
+    function getActiveSetup(profile = getActiveProfile()) {
+      let s = profile.setups.find(x => x.id === profile.activeSetupId);
+      if (!s) {
+        s = profile.setups[0];
+        if (s) profile.activeSetupId = s.id;
+      }
+      return s || null;
+    }
+
+    /* ===== FORMATAÇÃO E PARSE DE PREÇO (BR) ===== */
+    function formatBRL(value) {
+      const num = Number(value) || 0;
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function parseBRL(str) {
+      if (typeof str === 'number') return isFinite(str) ? str : 0;
+      if (!str) return 0;
+      let clean = String(str).trim().replace(/[R$\s]/g, '');
+      // Se tiver ponto e vírgula, ponto é milhar e vírgula é decimal
+      if (clean.includes(',') && clean.includes('.')) {
+        clean = clean.replace(/\./g, '').replace(',', '.');
+      } else if (clean.includes(',')) {
+        clean = clean.replace(',', '.');
+      }
+      const n = parseFloat(clean);
+      return isFinite(n) && n >= 0 ? n : 0;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+
+    const SPEC_FIELDS = {
+      'Processador': [['socket','Socket','text','Ex.: AM4, AM5, LGA1700'],['cores','Núcleos','text','Ex.: 6'],['threads','Threads','text','Ex.: 12'],['architecture','Arquitetura','text','Ex.: Zen 3'],['tdp','TDP (W)','number','']],
+      'Placa-mãe': [['socket','Socket','text','AM4, AM5, LGA1700'],['ramType','Memória suportada','text','DDR4 / DDR5'],['ramSlots','Slots de RAM','number',''],['maxMemory','Memória máxima (GB)','number',''],['maxRamSpeed','Frequência máxima anunciada','text',''],['formFactor','Formato','text','ATX, mATX, ITX'],['chipset','Chipset','text','B550, A520, B650'],['m2Slots','Slots M.2','number',''],['sataPorts','Portas SATA','number',''],['argbHeaders','Headers ARGB 5V (3 pinos)','number',''],['rgbHeaders','Headers RGB 12V (4 pinos)','number',''],['fanHeaders','Headers de fan','number','']],
+      'Memória RAM': [['ramType','Geração','text','DDR3, DDR4, DDR5'],['capacityPerStick','Capacidade por módulo (GB)','number','8'],['moduleCount','Quantidade de módulos','number','1'],['speed','Velocidade (MT/s ou MHz)','text','3200'],['latency','Latência CL','text','CL16'],['ecc','ECC','text','Não / Sim'],['registered','Registered / Buffered','text','Não / Sim'],['kitMode','Preço cadastrado como','select','kit|unit'],['extraModules','Módulos adicionais desejados','number','0'],['extraModuleCapacity','Capacidade de cada módulo adicional (GB)','number','8']],
+      'Fonte': [['brand','Marca','text',''],['wattage','Potência (W)','number','650'],['certification','Certificação','text','80 Plus Bronze'],['modularity','Modularidade','text','Não modular / Semi / Full'],['connector','Conectores GPU disponíveis','text','PCIe 8-pin / 12V-2x6'],['epsConnector','Conectores CPU (EPS)','text','4+4 pin'],['standard','Padrão','text','ATX 3.0']],
+      'Placa de vídeo': [['vram','VRAM (GB)','number','12'],['memoryType','Tipo de memória','text','GDDR6'],['busWidth','Barramento (bits)','number','192'],['length','Comprimento (mm)','number',''],['slotsOccupied','Espessura (slots)','number',''],['powerDraw','Consumo (W)','number',''],['powerConnector','Conector de energia','text','']],
+      'SSD/HD': [['storageType','Tipo','text','NVMe / SATA / HDD'],['capacity','Capacidade','text','1 TB'],['formFactor','Formato','text','M.2 2280 / 2.5 pol.'],['interface','Interface','text','PCIe 4.0 x4 / SATA'],['readSpeed','Leitura (MB/s)','number',''],['writeSpeed','Gravação (MB/s)','number','']],
+      'Gabinete': [['formFactor','Formato','text','Mid Tower'],['boardSupport','Placas-mãe suportadas','text','ATX / mATX / ITX'],['gpuClearance','Espaço máximo GPU (mm)','number',''],['expansionSlots','Slots de expansão disponíveis','number',''],['coolerClearance','Altura máxima cooler (mm)','number',''],['fanSupport','Suporte de fans','text','']],
+      'Cooler da CPU': [['coolerType','Tipo','text','Air / AIO'],['socketSupport','Sockets suportados','text','AM4 / AM5 / LGA1700'],['tdpRating','Capacidade térmica declarada (W)','number',''],['radiator','Radiador (mm)','text','240 / 360'],['height','Altura (mm)','number','']],
+      'Kit de Fans': [['fanCount','Quantidade de fans','number','3'],['fanSize','Tamanho (mm)','number','120'],['fanType','Tipo','text','PWM / ARGB'],['controller','Controladora','select','sim|não'],['connector','Conexão / iluminação','text','PWM 4-pin; ARGB 5V 3-pin']],
+      'Monitor': [['screenSize','Tamanho (pol.)','number',''],['resolution','Resolução','text','1920x1080'],['refreshRate','Frequência (Hz)','number','144'],['panel','Painel','text','IPS / VA / OLED']],
+      'Teclado': [['switchType','Tipo de switch','text',''],['layout','Layout','text','ABNT2'],['connection','Conexão','text','']],
+      'Mouse': [['sensor','Sensor','text',''],['dpi','DPI','number',''],['connection','Conexão','text','']]
+    };
+
+    // Catálogo inicial de referência. Dados ausentes permanecem vazios: não inferimos
+    // BIOS, dimensões de placas customizadas ou conectores que variam por fabricante.
+    const BUILTIN_HARDWARE_CATALOG = [
+      {id:'cpu-r5-5500',slot:'Processador',brand:'AMD',model:'Ryzen 5 5500',specs:{socket:'AM4',cores:6,threads:12,architecture:'Zen 3',tdp:65},note:'Especificações do processador; suporte de BIOS depende da placa-mãe e da revisão.'},
+      {id:'cpu-r5-5600',slot:'Processador',brand:'AMD',model:'Ryzen 5 5600',specs:{socket:'AM4',cores:6,threads:12,architecture:'Zen 3',tdp:65},note:'Especificações do processador; confirmar lista de CPUs e BIOS da placa-mãe.'},
+      {id:'cpu-r5-5600g',slot:'Processador',brand:'AMD',model:'Ryzen 5 5600G',specs:{socket:'AM4',cores:6,threads:12,architecture:'Zen 3',tdp:65},note:'APU AM4; suporte de BIOS depende da placa-mãe e da revisão.'},
+      {id:'cpu-r5-7600',slot:'Processador',brand:'AMD',model:'Ryzen 5 7600',specs:{socket:'AM5',cores:6,threads:12,architecture:'Zen 4',tdp:65},note:'Plataforma AM5; utiliza memória DDR5.'},
+      {id:'cpu-i5-12400f',slot:'Processador',brand:'Intel',model:'Core i5-12400F',specs:{socket:'LGA1700',cores:6,threads:12,architecture:'Alder Lake',tdp:65},note:'Verificar chipset, versão de BIOS e variante DDR4/DDR5 da placa-mãe.'},
+      {id:'cpu-i5-13400f',slot:'Processador',brand:'Intel',model:'Core i5-13400F',specs:{socket:'LGA1700',cores:10,threads:16,architecture:'Raptor Lake',tdp:65},note:'Verificar suporte de BIOS e variante DDR4/DDR5 da placa-mãe.'},
+      {id:'mb-b550m-ds3h',slot:'Placa-mãe',brand:'Gigabyte',model:'B550M DS3H',specs:{socket:'AM4',ramType:'DDR4',ramSlots:4,formFactor:'mATX',chipset:'B550',m2Slots:2},note:'Confirmar revisão exata da placa e lista de CPUs/BIOS no fabricante.'},
+      {id:'mb-a520m-k-v2',slot:'Placa-mãe',brand:'Gigabyte',model:'A520M K V2',specs:{socket:'AM4',ramType:'DDR4',ramSlots:2,formFactor:'mATX',chipset:'A520',m2Slots:1},note:'Confirmar revisão exata e suporte de BIOS ao processador.'},
+      {id:'mb-b650m-ds3h',slot:'Placa-mãe',brand:'Gigabyte',model:'B650M DS3H',specs:{socket:'AM5',ramType:'DDR5',ramSlots:4,formFactor:'mATX',chipset:'B650',m2Slots:2},note:'Confirmar revisão e lista de suporte do fabricante.'},
+      {id:'gpu-rtx3060',slot:'Placa de vídeo',brand:'NVIDIA',model:'GeForce RTX 3060 12GB (referência do chip)',specs:{vram:12,memoryType:'GDDR6',busWidth:192,powerDraw:170},note:'Referência do chip. Comprimento, espessura e conectores variam conforme a fabricante/modelo da placa.'},
+      {id:'gpu-rx6600',slot:'Placa de vídeo',brand:'AMD',model:'Radeon RX 6600 8GB (referência do chip)',specs:{vram:8,memoryType:'GDDR6',busWidth:128,powerDraw:132},note:'Referência do chip. Comprimento, espessura e conectores variam conforme a fabricante/modelo da placa.'},
+      {id:'gpu-rtx4060',slot:'Placa de vídeo',brand:'NVIDIA',model:'GeForce RTX 4060 8GB (referência do chip)',specs:{vram:8,memoryType:'GDDR6',busWidth:128,powerDraw:115},note:'Referência do chip. Comprimento, espessura e conectores variam conforme a fabricante/modelo da placa.'}
+    ];
+
+    function getHardwareCatalog(){
+      if(!Array.isArray(state.hardwareCatalog)) state.hardwareCatalog=[];
+      return [...BUILTIN_HARDWARE_CATALOG,...state.hardwareCatalog];
+    }
+    function specFieldHtml(field, values = {}, inputClass = 'spec-input') {
+      const [key,label,type,placeholder] = field;
+      const value = values && values[key] != null ? values[key] : '';
+      if (type === 'select') {
+        const opts = placeholder.split('|');
+        return `<div class="field"><label>${label}</label><select class="select ${inputClass}" data-spec="${key}"><option value="">Selecione</option>${opts.map(x=>`<option value="${x}" ${String(value)===x?'selected':''}>${x==='sim'?'Com controladora':x==='não'?'Sem controladora':x==='kit'?'Kit':'Unitário'}</option>`).join('')}</select></div>`;
+      }
+      return `<div class="field"><label>${label}</label><input class="input ${inputClass}" data-spec="${key}" type="${type}" placeholder="${placeholder}" value="${escapeHtml(value)}"></div>`;
+    }
+    function componentSpecsText(item, slot) {
+      const specs = item?.specs || {};
+      const fields = SPEC_FIELDS[slot] || [];
+      return Object.entries(specs).filter(([k,v])=>v!=='' && v!=null).map(([k,v])=>{
+        const field = fields.find(f=>f[0]===k) || Object.values(SPEC_FIELDS).flat().find(f=>f[0]===k);
+        const unit = k==='capacityPerStick'?' GB':k==='wattage'?' W':k==='speed'?' MT/s':k==='length'?' mm':k==='powerDraw'?' W':k==='busWidth'?' bits':k==='fanSize'?' mm':k==='refreshRate'?' Hz':'';
+        return field ? `${field[1]}: ${v}${unit}` : `${k}: ${v}`;
+      }).join(' | ');
+    }
+    function kitPartsText(offer, setup) {
+      return Object.entries(offer?.kitParts || {}).map(([id, part]) => {
+        const slot = setup?.components?.find(c => c.id === id)?.slot || part.slot || 'Componente do kit';
+        const specs = componentSpecsText(part, slot);
+        return `${slot}: ${part.model || 'modelo não informado'}${specs ? ' (' + specs + ')' : ''}`;
+      }).join(' | ');
+    }
+    function normalizePastedText(text) {
+      let t = String(text || '').replace(/\r\n?/g,'\n').replace(/\u00a0/g,' ');
+      if (!t.includes('\n')) {
+        t = t.replace(/(🖥️|⚙️|⚠️|▫️|½⭐|¾⭐|⭐⭐|⭐)/g, '\n$1');
+        t = t.replace(/\s+(?=(?:Nível|Modelo|VRAM|Observação\s*\/\s*Revenda|Observação|Revenda|Socket|Núcleos\s*\/\s*Threads)\s*:)/gi, '\n');
+      }
+      return t.replace(/\n{3,}/g,'\n\n').trim();
+    }
+    function htmlPasteToText(html) {
+      const doc = new DOMParser().parseFromString(html,'text/html');
+      doc.querySelectorAll('br').forEach(el=>el.replaceWith('\n'));
+      doc.querySelectorAll('tr').forEach(el=>el.append('\n'));
+      doc.querySelectorAll('p,div,li,h1,h2,h3,h4').forEach(el=>el.append('\n'));
+      doc.querySelectorAll('td,th').forEach((el,i)=>el.append(' | '));
+      return normalizePastedText(doc.body.textContent || '');
+    }
+    document.addEventListener('paste', e => {
+      const target = e.target;
+      if (!target || !('value' in target) || !(target.matches('textarea') || target.id==='refSearchInput')) return;
+      const clip = e.clipboardData;
+      if (!clip) return;
+      const plain = clip.getData('text/plain');
+      const html = clip.getData('text/html');
+      const value = normalizePastedText(plain || (html ? htmlPasteToText(html) : ''));
+      if (!value) return;
+      e.preventDefault();
+      const start = target.selectionStart ?? target.value.length;
+      const end = target.selectionEnd ?? target.value.length;
+      target.setRangeText(value,start,end,'end');
+      target.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    /* =====================================================================
+       CÁLCULOS DO SETUP (KITS, CONFLITOS E TOTAL)
+       ===================================================================== */
+    function analyzeSetup(setup) {
+      const compMap = new Map();
+      setup.components.forEach(c => compMap.set(c.id, c));
+
+      // Descobre todos os kits que estão marcados como representantes em slots habilitados
+      const activeKits = [];
+      setup.components.forEach(comp => {
+        if (comp.disabled) return;
+        const rep = comp.offers.find(o => o.id === comp.repOfferId);
+        if (rep && rep.isKit) {
+          const coveredIds = Array.isArray(rep.coveredCompIds) ? rep.coveredCompIds : [];
+          // Inclui sempre o próprio slot onde o kit foi cadastrado
+          const allCovered = Array.from(new Set([comp.id, ...coveredIds]));
+          activeKits.push({
+            ownerCompId: comp.id,
+            ownerSlot: comp.slot,
+            offer: rep,
+            coveredIds: allCovered
+          });
+        }
+      });
+
+      // Mapeia cobertura e conflitos
+      const coveredBy = new Map(); // compId -> [kitObj]
+      const conflicts = new Map(); // compId -> [mensagens]
+
+      activeKits.forEach(kit => {
+        kit.coveredIds.forEach(cid => {
+          if (!compMap.has(cid)) return;
+          if (!coveredBy.has(cid)) coveredBy.set(cid, []);
+          coveredBy.get(cid).push(kit);
+        });
+      });
+
+      let total = 0;
+      const countedKitOfferIds = new Set();
+
+      setup.components.forEach(comp => {
+        if (comp.disabled) return;
+
+        const rep = comp.offers.find(o => o.id === comp.repOfferId);
+        const kitsCoveringThis = coveredBy.get(comp.id) || [];
+        const compConflicts = [];
+
+        // Se outro kit cobre este slot E este slot tem oferta avulsa representante
+        const externalKits = kitsCoveringThis.filter(k => k.ownerCompId !== comp.id);
+        if (externalKits.length > 0 && rep && !rep.isKit && !rep.isAdditionalToKit) {
+          externalKits.forEach(k => {
+            compConflicts.push(`Possível pagamento duplo: este slot já está incluso no kit "${k.offer.store || k.ownerSlot}".`);
+          });
+        }
+        // Se mais de um kit cobre este slot
+        if (kitsCoveringThis.length > 1) {
+          compConflicts.push(`Este slot está coberto por ${kitsCoveringThis.length} kits diferentes ao mesmo tempo.`);
+        }
+
+        if (compConflicts.length > 0) {
+          conflicts.set(comp.id, compConflicts);
+        }
+
+        // Soma no total: cada kit entra UMA vez só
+        if (rep) {
+          if (rep.isKit) {
+            if (!countedKitOfferIds.has(rep.id)) {
+              total += parseBRL(rep.price);
+              countedKitOfferIds.add(rep.id);
+            }
+          } else {
+            total += parseBRL(rep.price);
+          }
+        }
+      });
+
+      return { total, activeKits, coveredBy, conflicts };
+    }
+
+    /* =====================================================================
+       CÁLCULOS DE VENDAS E SALDO
+       ===================================================================== */
+    function analyzeSales(profile) {
+      let totalSpent = 0;
+      let totalSold = 0;
+      let soldCost = 0;
+      let projectedStockSale = 0;
+
+      profile.sales.forEach(item => {
+        const cost = parseBRL(item.cost);
+        const salePrice = parseBRL(item.salePrice);
+        totalSpent += cost;
+        if (item.status === 'vendido') {
+          totalSold += salePrice;
+          soldCost += cost;
+        } else {
+          projectedStockSale += salePrice;
+        }
+      });
+
+      const profit = totalSold - soldCost;
+      const availableBalance = totalSold - totalSpent; // quanto dinheiro livre sobrou considerando tudo já comprado
+      const projectedBalance = availableBalance + projectedStockSale;
+
+      const goalSetup = profile.setups.find(s => s.id === profile.goalSetupId) || null;
+      const goalPrice = goalSetup ? analyzeSetup(goalSetup).total : 0;
+      const missing = Math.max(0, goalPrice - Math.max(0, availableBalance));
+      const progressPct = goalPrice > 0 ? Math.min(100, Math.max(0, (availableBalance / goalPrice) * 100)) : 0;
+
+      return {
+        totalSpent,
+        totalSold,
+        soldCost,
+        profit,
+        availableBalance,
+        projectedStockSale,
+        projectedBalance,
+        goalSetup,
+        goalPrice,
+        missing,
+        progressPct
+      };
+    }
+
+    /* =====================================================================
+       MODAIS E CONFIRMAÇÃO
+       ===================================================================== */
+    function openModal(html) {
+      const backdrop = document.getElementById('modalBackdrop');
+      const box = document.getElementById('modalBox');
+      box.innerHTML = html;
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+      document.getElementById('modalBox').innerHTML = '';
+    }
+
+    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    });
+
+    function confirmAction(title, message, onConfirm, confirmLabel = 'Excluir') {
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">${escapeHtml(title)}</h3>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <p style="margin:0 0 16px; color:var(--muted);">${escapeHtml(message)}</p>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button class="btn" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-danger" id="btnConfirmYes">${escapeHtml(confirmLabel)}</button>
+        </div>
+      `);
+      document.getElementById('btnConfirmYes').onclick = () => {
+        closeModal();
+        onConfirm();
+      };
+    }
+
+    /* =====================================================================
+       GERENCIAMENTO DE PERFIS
+       ===================================================================== */
+    function renderProfileSelect() {
+      const sel = document.getElementById('profileSelect');
+      sel.innerHTML = state.profiles.map(p =>
+        `<option value="${p.id}" ${p.id === state.activeProfileId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`
+      ).join('');
+    }
+
+    document.getElementById('profileSelect').addEventListener('change', (e) => {
+      state.activeProfileId = e.target.value;
+      expandedCompId = null;
+      saveState();
+      render();
+    });
+
+    document.getElementById('btnManageProfiles').addEventListener('click', openProfilesModal);
+
+    function openProfilesModal() {
+      const listHtml = state.profiles.map(p => `
+        <div class="offer-item" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="min-width:0;">
+            <div style="font-weight:700;">${escapeHtml(p.name)}</div>
+            <div class="muted" style="font-size:12px;">${p.setups.length} setup(s) • ${p.sales.length} item(ns) de venda</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" onclick="renameProfilePrompt('${p.id}')">✏️</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteProfileConfirm('${p.id}')">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Gerenciar Perfis</h3>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="createProfilePrompt()" style="margin-bottom:12px;">+ Novo Perfil</button>
+        ${listHtml}
+      `);
+    }
+
+    function createProfilePrompt() {
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Novo Perfil</h3>
+          <button class="icon-btn" onclick="openProfilesModal()">✕</button>
+        </div>
+        <div class="field">
+          <label>Nome do perfil</label>
+          <input class="input" id="newProfileName" placeholder="Ex.: Ideias absurdas" />
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button class="btn" onclick="openProfilesModal()">Voltar</button>
+          <button class="btn btn-primary" id="btnSaveNewProfile">Criar</button>
+        </div>
+      `);
+      document.getElementById('btnSaveNewProfile').onclick = () => {
+        const name = document.getElementById('newProfileName').value.trim();
+        if (!name) return showToast('Digite um nome para o perfil.');
+        const p = createEmptyProfile(name);
+        state.profiles.push(p);
+        state.activeProfileId = p.id;
+        expandedCompId = null;
+        saveState();
+        closeModal();
+        render();
+        showToast('Perfil criado!');
+      };
+    }
+
+    function renameProfilePrompt(profileId) {
+      const p = state.profiles.find(x => x.id === profileId);
+      if (!p) return;
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Renomear Perfil</h3>
+          <button class="icon-btn" onclick="openProfilesModal()">✕</button>
+        </div>
+        <div class="field">
+          <label>Novo nome</label>
+          <input class="input" id="editProfileName" value="${escapeHtml(p.name)}" />
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button class="btn" onclick="openProfilesModal()">Cancelar</button>
+          <button class="btn btn-primary" id="btnSaveRenameProfile">Salvar</button>
+        </div>
+      `);
+      document.getElementById('btnSaveRenameProfile').onclick = () => {
+        const name = document.getElementById('editProfileName').value.trim();
+        if (!name) return showToast('O nome não pode ficar vazio.');
+        p.name = name;
+        saveState();
+        closeModal();
+        render();
+        showToast('Perfil renomeado!');
+      };
+    }
+
+    function deleteProfileConfirm(profileId) {
+      if (state.profiles.length <= 1) {
+        return showToast('Você precisa manter pelo menos 1 perfil.');
+      }
+      const p = state.profiles.find(x => x.id === profileId);
+      if (!p) return;
+      confirmAction(
+        'Excluir Perfil',
+        `Tem certeza que deseja excluir o perfil "${p.name}" com todos os setups e vendas dele?`,
+        () => {
+          state.profiles = state.profiles.filter(x => x.id !== profileId);
+          if (state.activeProfileId === profileId) {
+            state.activeProfileId = state.profiles[0].id;
+          }
+          expandedCompId = null;
+          saveState();
+          render();
+          showToast('Perfil excluído.');
+        }
+      );
+    }
+
+    /* =====================================================================
+       DRAWER / SETUPS
+       ===================================================================== */
+    document.getElementById('btnOpenDrawer').addEventListener('click', openDrawer);
+    document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
+    document.getElementById('drawerBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'drawerBackdrop') closeDrawer();
+    });
+    document.getElementById('btnNewSetupDrawer').addEventListener('click', () => {
+      closeDrawer();
+      createSetupPrompt();
+    });
+
+    function openDrawer() {
+      const profile = getActiveProfile();
+      const listEl = document.getElementById('drawerSetupList');
+      listEl.innerHTML = profile.setups.map(s => {
+        const { total } = analyzeSetup(s);
+        const active = s.id === profile.activeSetupId;
+        return `
+          <div class="drawer-item ${active ? 'active' : ''}" onclick="selectSetup('${s.id}')">
+            <div class="drawer-item-title">${escapeHtml(s.name)}</div>
+            <div class="drawer-item-price">${formatBRL(total)}</div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+    }
+
+    function selectSetup(setupId) {
+      const profile = getActiveProfile();
+      profile.activeSetupId = setupId;
+      expandedCompId = null;
+      currentTab = 'setup';
+      saveState();
+      closeDrawer();
+      render();
+    }
+
+    function createSetupPrompt() {
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Novo Setup</h3>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="field">
+          <label>Nome do setup</label>
+          <input class="input" id="newSetupName" placeholder="Ex.: PC Xeon custo-benefício" />
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button class="btn" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-primary" id="btnCreateSetup">Criar</button>
+        </div>
+      `);
+      document.getElementById('btnCreateSetup').onclick = () => {
+        const name = document.getElementById('newSetupName').value.trim();
+        if (!name) return showToast('Digite um nome para o setup.');
+        const profile = getActiveProfile();
+        const s = createEmptySetup(name);
+        profile.setups.push(s);
+        profile.activeSetupId = s.id;
+        expandedCompId = null;
+        saveState();
+        closeModal();
+        render();
+        showToast('Setup criado!');
+      };
+    }
+
+    function renameSetupPrompt() {
+      const setup = getActiveSetup();
+      if (!setup) return;
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Renomear Setup</h3>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="field">
+          <label>Nome do setup</label>
+          <input class="input" id="editSetupName" value="${escapeHtml(setup.name)}" />
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button class="btn" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-primary" id="btnSaveSetupName">Salvar</button>
+        </div>
+      `);
+      document.getElementById('btnSaveSetupName').onclick = () => {
+        const name = document.getElementById('editSetupName').value.trim();
+        if (!name) return showToast('O nome não pode ficar vazio.');
+        setup.name = name;
+        saveState();
+        closeModal();
+        render();
+      };
+    }
+
+    function duplicateSetup() {
+      const profile = getActiveProfile();
+      const setup = getActiveSetup(profile);
+      if (!setup) return;
+
+      const copy = JSON.parse(JSON.stringify(setup));
+      copy.id = uid();
+      copy.name = setup.name + ' (Cópia)';
+
+      // Remapeia IDs de componentes e ofertas preservando links de kits
+      const compIdMap = new Map();
+      const offerIdMap = new Map();
+
+      copy.components.forEach(c => {
+        const newCid = uid();
+        compIdMap.set(c.id, newCid);
+        c.id = newCid;
+        c.offers.forEach(o => {
+          const newOid = uid();
+          offerIdMap.set(o.id, newOid);
+          o.id = newOid;
+        });
+      });
+
+      copy.components.forEach(c => {
+        if (c.repOfferId) c.repOfferId = offerIdMap.get(c.repOfferId) || null;
+        c.offers.forEach(o => {
+          if (Array.isArray(o.coveredCompIds)) {
+            o.coveredCompIds = o.coveredCompIds.map(oldId => compIdMap.get(oldId)).filter(Boolean);
+          }
+        });
+      });
+
+      profile.setups.push(copy);
+      profile.activeSetupId = copy.id;
+      expandedCompId = null;
+      saveState();
+      render();
+      showToast('Setup duplicado!');
+    }
+
+    function deleteSetupConfirm() {
+      const profile = getActiveProfile();
+      const setup = getActiveSetup(profile);
+      if (!setup) return;
+      if (profile.setups.length <= 1) {
+        return showToast('Mantenha pelo menos 1 setup no perfil.');
+      }
+      confirmAction(
+        'Excluir Setup',
+        `Deseja excluir o setup "${setup.name}"?`,
+        () => {
+          profile.setups = profile.setups.filter(s => s.id !== setup.id);
+          profile.activeSetupId = profile.setups[0].id;
+          if (profile.goalSetupId === setup.id) profile.goalSetupId = profile.setups[0].id;
+          expandedCompId = null;
+          saveState();
+          render();
+          showToast('Setup excluído.');
+        }
+      );
+    }
+
+    /* =====================================================================
+       COMPONENTES, OFERTAS E KITS
+       ===================================================================== */
+    function toggleCompExpand(compId) {
+      expandedCompId = (expandedCompId === compId) ? null : compId;
+      render();
+    }
+
+    function addSlotPrompt() {
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Adicionar Slot Extra</h3>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="field">
+          <label>Nome do componente</label>
+          <input class="input" id="newSlotName" placeholder="Ex.: Fans, Headset, Adaptador Wi-Fi" />
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button class="btn" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-primary" id="btnAddSlot">Adicionar</button>
+        </div>
+      `);
+      document.getElementById('btnAddSlot').onclick = () => {
+        const name = document.getElementById('newSlotName').value.trim();
+        if (!name) return showToast('Digite o nome do slot.');
+        const setup = getActiveSetup();
+        setup.components.push(createEmptyComponent(name));
+        saveState();
+        closeModal();
+        render();
+        showToast('Slot adicionado!');
+      };
+    }
+
+    function editComponentModal(compId) {
+      const setup = getActiveSetup();
+      const comp = setup.components.find(c => c.id === compId);
+      if (!comp) return;
+      openModal(`
+        <div class="modal-header"><h3 class="modal-title">Editar ${escapeHtml(comp.slot)}</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+        <div class="spec-section"><div class="spec-section-title">IDENTIFICAÇÃO</div>
+          <div class="field"><label>Categoria / Slot</label><input class="input" id="editCompSlot" value="${escapeHtml(comp.slot)}"></div>
+          <div class="field"><label>Modelo / Nome completo</label><input class="input" id="editCompModel" placeholder="Ex.: GeForce RTX 3060 12GB / Ryzen 5 5500" value="${escapeHtml(comp.model)}"></div>
+          <div class="field"><label>Observações / Revenda</label><textarea class="textarea" id="editCompNotes" placeholder="Loja, estado, negócio, garantia, detalhes...">${escapeHtml(comp.notes)}</textarea></div>
+        </div>
+        ${comp.slot==='Memória RAM' ? `<div class="notice">Dual channel: informe a quantidade de módulos. Ex.: 2 × 8 GB = 16 GB. Se a memória vier em um kit CPU + placa-mãe + RAM, marque o slot RAM como incluso no kit e cadastre aqui apenas o módulo adicional que ainda pretende comprar.</div>` : ''}
+        <div class="field"><label class="check-row"><input type="checkbox" id="editCompDisabled" ${comp.disabled?'checked':''}><span>Já tenho / não entra no total</span></label></div>
+        <div class="btn-row" style="justify-content:space-between;"><button class="btn btn-danger" onclick="deleteComponentConfirm('${comp.id}')">Remover Slot</button><div class="btn-row"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" id="btnSaveComp">Salvar</button></div></div>
+      `);
+      document.getElementById('btnSaveComp').onclick = () => {
+        comp.slot = document.getElementById('editCompSlot').value.trim() || comp.slot;
+        comp.model = document.getElementById('editCompModel').value.trim();
+        comp.notes = document.getElementById('editCompNotes').value;
+        comp.disabled = document.getElementById('editCompDisabled').checked;
+        saveState(); closeModal(); render();
+      };
+    }
+
+        function deleteComponentConfirm(compId) {
+      const setup = getActiveSetup();
+      const comp = setup.components.find(c => c.id === compId);
+      if (!comp) return;
+      confirmAction(
+        'Remover Slot',
+        `Remover "${comp.slot}" e todas as ofertas dele?`,
+        () => {
+          setup.components = setup.components.filter(c => c.id !== compId);
+          // Limpa referências de kits que apontavam para este slot
+          setup.components.forEach(c => {
+            c.offers.forEach(o => {
+              if (Array.isArray(o.coveredCompIds)) {
+                o.coveredCompIds = o.coveredCompIds.filter(id => id !== compId);
+              }
+            });
+          });
+          if (expandedCompId === compId) expandedCompId = null;
+          saveState();
+          render();
+          showToast('Slot removido.');
+        }
+      );
+    }
+
+    function toggleDisableComp(compId) {
+      const setup = getActiveSetup();
+      const comp = setup.components.find(c => c.id === compId);
+      if (!comp) return;
+      comp.disabled = !comp.disabled;
+      saveState();
+      render();
+    }
+
+    function openOfferModal(compId, offerId = null) {
+      const setup = getActiveSetup();
+      const comp = setup.components.find(c => c.id === compId);
+      if (!comp) return;
+
+      const existing = offerId ? comp.offers.find(o => o.id === offerId) : null;
+      const isKit = existing ? !!existing.isKit : false;
+      const coveredSet = new Set(existing && Array.isArray(existing.coveredCompIds) ? existing.coveredCompIds : [comp.id]);
+
+      const slotsCheckboxes = setup.components.map(c => {
+        const isSelf = c.id === comp.id;
+        return `
+          <label class="check-row" style="background:var(--surface-2);padding:8px;border-radius:8px;border:1px solid var(--border);font-size:13px;">
+            <input type="checkbox" name="kitSlot" value="${c.id}" ${(isSelf || coveredSet.has(c.id)) ? 'checked' : ''} ${isSelf ? 'disabled' : ''} />
+            <span>${escapeHtml(c.slot)}</span>
+          </label>
+        `;
+      }).join('');
+
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">${existing ? 'Editar Oferta' : 'Nova Oferta'} • ${escapeHtml(comp.slot)}</h3>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="spec-section">
+          <div class="spec-section-title">PEÇA DESTA OFERTA</div>
+          <div class="field"><label>Nome / modelo exato</label>
+            <input class="input" id="offerModel" list="offerCatalogList" placeholder="Pesquise um modelo ou digite manualmente" value="${escapeHtml(existing?.model || '')}" />
+            <datalist id="offerCatalogList">${getHardwareCatalog().filter(x=>x.slot===comp.slot).map(x=>`<option value="${escapeHtml(x.model)}">${escapeHtml(x.brand||'')} • catálogo local</option>`).join('')}</datalist>
+            <div class="muted" style="font-size:11px;margin-top:4px;">Selecione um modelo sugerido para preencher os campos conhecidos automaticamente. Você pode editar tudo depois.</div>
+          </div>
+          ${(SPEC_FIELDS[comp.slot] || []).length ? `<div class="spec-section-title">ESPECIFICAÇÕES DESTE ITEM</div>${(SPEC_FIELDS[comp.slot] || []).map(f=>specFieldHtml(f,existing?.specs || {})).join('')}` : ''}
+          <div class="muted" style="font-size:12px;">Essas informações pertencem somente a esta oferta/peça, não ao slot inteiro.</div>
+        </div>
+        <div class="field">
+          <label>Loja / Local *</label>
+          <input class="input" id="offerStore" placeholder="Ex.: Kabum, AliExpress, Mercado Livre" value="${escapeHtml(existing?.store || '')}" />
+        </div>
+        <div class="field">
+          <label>Preço (R$) *</label>
+          <input class="input" id="offerPrice" inputmode="decimal" placeholder="Ex.: 489,90" value="${existing ? String(existing.price).replace('.', ',') : ''}" />
+        </div>
+        <div class="field">
+          <label>Cupom</label>
+          <input class="input" id="offerCoupon" placeholder="Ex.: DESCONTO50" value="${escapeHtml(existing?.coupon || '')}" />
+        </div>
+        <div class="field">
+          <label>Link</label>
+          <input class="input" id="offerLink" placeholder="https://..." value="${escapeHtml(existing?.link || '')}" />
+        </div>
+        <div class="field">
+          <label>Observação</label>
+          <textarea class="textarea" id="offerNotes" style="min-height:68px;" placeholder="Ex.: Sem juros no cartão, frete grátis">${escapeHtml(existing?.notes || '')}</textarea>
+        </div>
+        <div class="field">
+          <label class="check-row">
+            <input type="checkbox" id="offerIsKit" ${isKit ? 'checked' : ''} />
+            <span style="font-weight:700;color:#d8b4fe;">Esta oferta é um KIT (preço único para vários slots)</span>
+          </label>
+          <div id="kitSlotsWrap" class="${isKit ? '' : 'hidden'}" style="margin-top:8px;">
+            <div class="muted" style="font-size:12px;">Marque os slots cobertos por este kit:</div>
+            <div class="kit-slots-grid">${slotsCheckboxes}</div>
+          </div>
+          <div id="kitDetailsWrap" class="${isKit ? '' : 'hidden'}" style="margin-top:10px;"></div>
+        </div>
+        ${comp.slot === 'Memória RAM' ? `<div class="field"><label class="check-row"><input type="checkbox" id="offerAdditionalRam" ${existing?.isAdditionalToKit?'checked':''}><span>Este módulo é adicional à RAM já inclusa em um kit (ex.: completar dual channel)</span></label></div>` : ''}
+        <div class="field">
+          <label class="check-row">
+            <input type="checkbox" id="offerSetRep" ${(existing && comp.repOfferId === existing.id) || (!existing && !comp.repOfferId) ? 'checked' : ''} />
+            <span>Definir como oferta representante</span>
+          </label>
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button class="btn" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-primary" id="btnSaveOffer">Salvar Oferta</button>
+        </div>
+      `);
+
+      const modelInput = document.getElementById('offerModel');
+      modelInput.addEventListener('change', () => {
+        delete modelInput.dataset.catalogId;
+        const chosen = getHardwareCatalog().find(x => x.slot===comp.slot && x.model.toLowerCase()===modelInput.value.trim().toLowerCase());
+        if(!chosen) return;
+        Object.entries(chosen.specs||{}).forEach(([key,value])=>{
+          const field=document.querySelector(`#modal [data-spec="${key}"]`);
+          if(field && (!field.value || field.value.trim()==='')) field.value=String(value);
+        });
+        modelInput.dataset.catalogId=chosen.id;
+        showToast('Especificações conhecidas preenchidas. Confira os dados!');
+      });
+
+      const kitSlotsWrap=document.getElementById('kitSlotsWrap');
+      const kitDetailsWrap=document.getElementById('kitDetailsWrap');
+      function collectKitDetails(){
+        const collected={...(existing?.kitParts||{})};
+        kitDetailsWrap.querySelectorAll('.kit-detail').forEach(box=>{
+          const specs={};box.querySelectorAll('.kit-spec-input').forEach(el=>{if(el.value!=='')specs[el.dataset.spec]=el.value;});
+          collected[box.dataset.slotId]={model:box.querySelector('.kit-model')?.value.trim()||'',specs};
+        });
+        return collected;
+      }
+      function renderKitDetails(){
+        const previous=collectKitDetails();
+        const checked=[...document.querySelectorAll('input[name="kitSlot"]:checked')].map(cb=>cb.value).filter(id=>id!==comp.id);
+        kitDetailsWrap.classList.toggle('hidden',!document.getElementById('offerIsKit').checked||!checked.length);
+        kitDetailsWrap.innerHTML=checked.map(id=>{
+          const partComp=setup.components.find(c=>c.id===id);if(!partComp)return '';
+          const part=previous[id]||existing?.kitParts?.[id]||{};
+          return `<div class="spec-section kit-detail" data-slot-id="${id}"><div class="spec-section-title">DETALHES INCLUSOS • ${escapeHtml(partComp.slot.toUpperCase())}</div><div class="field"><label>Modelo incluso no kit</label><input class="input kit-model" placeholder="Modelo exato, se conhecido" value="${escapeHtml(part.model||'')}"></div>${(SPEC_FIELDS[partComp.slot]||[]).map(f=>specFieldHtml(f,part.specs||{},'kit-spec-input')).join('')||'<span class="muted">Sem campos técnicos para esta categoria.</span>'}</div>`;
+        }).join('');
+      }
+      document.getElementById('offerIsKit').addEventListener('change', (e) => {
+        kitSlotsWrap.classList.toggle('hidden', !e.target.checked);
+        renderKitDetails();
+      });
+      document.querySelectorAll('input[name="kitSlot"]').forEach(cb=>cb.addEventListener('change',renderKitDetails));
+      renderKitDetails();
+
+      document.getElementById('btnSaveOffer').onclick = () => {
+        const store = document.getElementById('offerStore').value.trim();
+        const price = parseBRL(document.getElementById('offerPrice').value);
+        if (!store) return showToast('Informe a loja ou local.');
+
+        const coupon = document.getElementById('offerCoupon').value.trim();
+        const link = document.getElementById('offerLink').value.trim();
+        const notes = document.getElementById('offerNotes').value.trim();
+        const model = document.getElementById('offerModel')?.value.trim() || '';
+        const specs = {};
+        document.querySelectorAll('#modal .spec-input').forEach(el => { if (el.value !== '') specs[el.dataset.spec] = el.value; });
+        if (comp.slot === 'Memória RAM' && specs.capacityPerStick && specs.moduleCount) {
+          specs.totalCapacity = Number(specs.capacityPerStick) * Number(specs.moduleCount);
+        }
+        const isKitChecked = document.getElementById('offerIsKit').checked;
+        const kitParts = isKitChecked ? collectKitDetails() : {};
+        const setRep = document.getElementById('offerSetRep').checked;
+
+        let coveredCompIds = [];
+        if (isKitChecked) {
+          coveredCompIds = [comp.id];
+          document.querySelectorAll('input[name="kitSlot"]:checked').forEach(cb => {
+            if (!coveredCompIds.includes(cb.value)) coveredCompIds.push(cb.value);
+          });
+        }
+
+        if (existing) {
+          existing.store = store;
+          existing.price = price;
+          existing.coupon = coupon;
+          existing.link = link;
+          existing.notes = notes;
+          existing.model = model;
+          existing.specs = specs;
+          existing.catalogId = modelInput.dataset.catalogId || getHardwareCatalog().find(x=>x.slot===comp.slot && x.model.toLowerCase()===model.toLowerCase())?.id || null;
+          existing.isKit = isKitChecked;
+          existing.isAdditionalToKit = comp.slot === 'Memória RAM' && !!document.getElementById('offerAdditionalRam')?.checked;
+          existing.coveredCompIds = coveredCompIds;
+          existing.kitParts = kitParts;
+          if (setRep) {
+            comp.repOfferId = existing.id;
+            expandedCompId = null; // recolhe ao escolher representante
+          }
+        } else {
+          const newOffer = {
+            id: uid(),
+            store,
+            price,
+            coupon,
+            link,
+            notes,
+            model,
+            specs,
+            catalogId: modelInput.dataset.catalogId || getHardwareCatalog().find(x=>x.slot===comp.slot && x.model.toLowerCase()===model.toLowerCase())?.id || null,
+            isKit: isKitChecked,
+            isAdditionalToKit: comp.slot === 'Memória RAM' && !!document.getElementById('offerAdditionalRam')?.checked,
+            coveredCompIds,
+            kitParts
+          };
+          comp.offers.push(newOffer);
+          if (setRep) {
+            comp.repOfferId = newOffer.id;
+            expandedCompId = null;
+          }
+        }
+
+        saveState();
+        closeModal();
+        render();
+        showToast(existing ? 'Oferta atualizada!' : 'Oferta adicionada!');
+      };
+    }
+
+    function setRepresentative(compId, offerId) {
+      const setup = getActiveSetup();
+      const comp = setup.components.find(c => c.id === compId);
+      if (!comp) return;
+      comp.repOfferId = offerId;
+      expandedCompId = null; // recolhe para mostrar só o resumo
+      saveState();
+      render();
+      showToast('Oferta representante selecionada.');
+    }
+
+    function deleteOfferConfirm(compId, offerId) {
+      const setup = getActiveSetup();
+      const comp = setup.components.find(c => c.id === compId);
+      if (!comp) return;
+      const offer = comp.offers.find(o => o.id === offerId);
+      if (!offer) return;
+      confirmAction(
+        'Excluir Oferta',
+        `Excluir a oferta de "${offer.store}" (${formatBRL(offer.price)})?`,
+        () => {
+          comp.offers = comp.offers.filter(o => o.id !== offerId);
+          if (comp.repOfferId === offerId) comp.repOfferId = null;
+          saveState();
+          render();
+          showToast('Oferta excluída.');
+        }
+      );
+    }
+
+    /* =====================================================================
+       VENDAS / REVENDAS
+       ===================================================================== */
+    function openSaleModal(saleId = null) {
+      const profile = getActiveProfile();
+      const existing = saleId ? profile.sales.find(s => s.id === saleId) : null;
+
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">${existing ? 'Editar Item de Revenda' : 'Novo Item de Revenda'}</h3>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="field">
+          <label>Nome da peça / PC *</label>
+          <input class="input" id="saleName" placeholder="Ex.: GTX 1050 Ti usada" value="${escapeHtml(existing?.name || '')}" />
+        </div>
+        <div class="field">
+          <label>Custo total de compra (R$) *</label>
+          <input class="input" id="saleCost" inputmode="decimal" placeholder="Ex.: 350,00" value="${existing ? String(existing.cost).replace('.', ',') : ''}" />
+        </div>
+        <div class="field">
+          <label>Status</label>
+          <select class="select" id="saleStatus">
+            <option value="estoque" ${existing?.status === 'estoque' ? 'selected' : ''}>Em estoque</option>
+            <option value="anunciado" ${existing?.status === 'anunciado' ? 'selected' : ''}>Anunciado</option>
+            <option value="vendido" ${existing?.status === 'vendido' ? 'selected' : ''}>Vendido</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Preço de venda / esperado (R$)</label>
+          <input class="input" id="salePrice" inputmode="decimal" placeholder="Ex.: 500,00" value="${existing && existing.salePrice ? String(existing.salePrice).replace('.', ',') : ''}" />
+        </div>
+        <div class="field">
+          <label>Data (opcional)</label>
+          <input class="input" type="date" id="saleDate" value="${escapeHtml(existing?.date || '')}" />
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button class="btn" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-primary" id="btnSaveSale">Salvar</button>
+        </div>
+      `);
+
+      document.getElementById('btnSaveSale').onclick = () => {
+        const name = document.getElementById('saleName').value.trim();
+        if (!name) return showToast('Informe o nome do item.');
+        const cost = parseBRL(document.getElementById('saleCost').value);
+        const status = document.getElementById('saleStatus').value;
+        const salePrice = parseBRL(document.getElementById('salePrice').value);
+        const date = document.getElementById('saleDate').value;
+
+        if (existing) {
+          Object.assign(existing, { name, cost, status, salePrice, date });
+        } else {
+          profile.sales.unshift({ id: uid(), name, cost, status, salePrice, date });
+        }
+        saveState();
+        closeModal();
+        render();
+        showToast(existing ? 'Item atualizado!' : 'Item adicionado!');
+      };
+    }
+
+    function deleteSaleConfirm(saleId) {
+      const profile = getActiveProfile();
+      const item = profile.sales.find(s => s.id === saleId);
+      if (!item) return;
+      confirmAction(
+        'Excluir Item',
+        `Remover "${item.name}" do controle de revendas?`,
+        () => {
+          profile.sales = profile.sales.filter(s => s.id !== saleId);
+          saveState();
+          render();
+          showToast('Item excluído.');
+        }
+      );
+    }
+
+    function changeGoalSetup(setupId) {
+      const profile = getActiveProfile();
+      profile.goalSetupId = setupId;
+      saveState();
+      render();
+    }
+
+    /* =====================================================================
+       EXPORTAR PARA IA
+       ===================================================================== */
+    function copyTextToClipboard(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(`${label} copiado!`);
+        }).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">${escapeHtml(label)}</h3>
+          <button class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <p class="muted" style="font-size:12.5px;margin-top:0;">Selecione e copie o texto abaixo:</p>
+        <textarea class="textarea mono" style="min-height:260px;" readonly>${escapeHtml(text)}</textarea>
+      `);
+    }
+
+    function exportSetupForAI(mode) {
+      const setup = getActiveSetup();
+      if (!setup) return;
+      const { total, coveredBy } = analyzeSetup(setup);
+      const compMap = new Map(setup.components.map(c => [c.id, c]));
+
+      const lines = [];
+      lines.push(`Olá! Por favor, verifique a compatibilidade entre as peças deste setup de PC ("${setup.name}") e aponte qualquer possível gargalo, problema de soquete, fonte, gabinete ou memória.`);
+      lines.push('');
+
+      if (mode === 'summary') {
+        lines.push(`=== SETUP RESUMIDO: ${setup.name} ===`);
+        setup.components.forEach(c => {
+          if (c.disabled) return;
+          const rep = c.offers.find(o => o.id === c.repOfferId);
+          const extKits = (coveredBy.get(c.id) || []).filter(k => k.ownerCompId !== c.id);
+          const itemModel = rep?.model || c.model;
+          if (rep && rep.isKit) {
+            const slotsText = (rep.coveredCompIds || [c.id])
+              .map(id => compMap.get(id)?.slot)
+              .filter(Boolean)
+              .join(', ');
+            lines.push(`- ${c.slot} [KIT: ${slotsText}]: ${c.model || '(modelo não informado)'} — ${formatBRL(rep.price)}`);
+          } else if (extKits.length > 0 && !rep) {
+            lines.push(`- ${c.slot}: ${c.model || '(incluso no kit)'} — R$ 0,00 (incluso no kit "${extKits[0].offer.store}")`);
+          } else if (rep) {
+            lines.push(`- ${c.slot}: ${c.model || '(modelo não informado)'} — ${formatBRL(rep.price)}`);
+          } else if (c.model) {
+            lines.push(`- ${c.slot}: ${c.model} — (sem oferta selecionada)`);
+          }
+          const specsText = componentSpecsText(rep, c.slot);
+          if (specsText) lines.push(`  Especificações da peça: ${specsText}`);
+          const kitDetails = rep?.isKit ? kitPartsText(rep, setup) : '';
+          if (kitDetails) lines.push(`  Componentes e especificações inclusos no kit: ${kitDetails}`);
+          if (rep?.notes || c.notes) lines.push(`  Observações: ${rep?.notes || c.notes}`);
+        });
+        lines.push('');
+        lines.push(`TOTAL: ${formatBRL(total)}`);
+        copyTextToClipboard(lines.join('\n'), 'Resumo para IA');
+      } else {
+        lines.push(`=== SETUP COMPLETO: ${setup.name} ===`);
+        setup.components.forEach(c => {
+          const status = c.disabled ? ' [DESABILITADO / JÁ TENHO]' : '';
+          lines.push(`\n[${c.slot}]${status}`);
+          if (c.model) lines.push(`Modelo de referência do slot: ${c.model}`);
+          if (c.notes) lines.push(`Observações do slot: ${c.notes}`);
+          if (c.offers.length === 0) {
+            lines.push('Ofertas: nenhuma cadastrada');
+          } else {
+            lines.push('Ofertas:');
+            c.offers.forEach(o => {
+              const isRep = c.repOfferId === o.id ? ' ⭐ [REPRESENTANTE]' : '';
+              let kitInfo = '';
+              if (o.isKit) {
+                const slotsText = (o.coveredCompIds || [c.id])
+                  .map(id => compMap.get(id)?.slot)
+                  .filter(Boolean)
+                  .join(', ');
+                kitInfo = ` [KIT contendo: ${slotsText}]`;
+              }
+              const itemModel = o.model ? ` | Peça: ${o.model}` : '';
+              const specsText = componentSpecsText(o, c.slot);
+              if (specsText) lines.push(`    Especificações desta oferta: ${specsText}`);
+              const kitDetails = o.isKit ? kitPartsText(o, setup) : '';
+              if (kitDetails) lines.push(`    Componentes/especificações inclusos no kit: ${kitDetails}`);
+              const coupon = o.coupon ? ` | Cupom: ${o.coupon}` : '';
+              const link = o.link ? ` | Link: ${o.link}` : '';
+              const obs = o.notes ? ` | Obs: ${o.notes}` : '';
+              lines.push(`  • ${o.store} — ${formatBRL(o.price)}${itemModel}${kitInfo}${isRep}${coupon}${link}${obs}`);
+            });
+          }
+        });
+        lines.push(`\nTOTAL DO SETUP: ${formatBRL(total)}`);
+        copyTextToClipboard(lines.join('\n'), 'Setup completo para IA');
+      }
+    }
+
+    /* =====================================================================
+       BACKUP JSON
+       ===================================================================== */
+    function exportBackup() {
+      const json = JSON.stringify(state, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `pc-builder-backup-${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Backup baixado!');
+    }
+
+    document.getElementById('importFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed || !Array.isArray(parsed.profiles) || parsed.profiles.length === 0) {
+            return showToast('Arquivo de backup inválido.');
+          }
+          confirmAction(
+            'Importar Backup',
+            'Isso vai substituir TODOS os perfis, setups, vendas e referências atuais. Deseja continuar?',
+            () => {
+              state = parsed;
+              if (!Array.isArray(state.hardwareCatalog)) state.hardwareCatalog = [];
+              expandedCompId = null;
+              saveState();
+              render();
+              showToast('Backup importado com sucesso!');
+            },
+            'Substituir tudo'
+          );
+        } catch (err) {
+          showToast('Erro ao ler o arquivo JSON.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    /* =====================================================================
+       RENDERIZAÇÃO DAS ABAS
+       ===================================================================== */
+    function renderSetupTab(container) {
+      const profile = getActiveProfile();
+      const setup = getActiveSetup(profile);
+      if (!setup) {
+        container.innerHTML = `<div class="card"><p>Nenhum setup encontrado.</p><button class="btn btn-primary" onclick="createSetupPrompt()">+ Criar Setup</button></div>`;
+        return;
+      }
+
+      const { total, coveredBy, conflicts } = analyzeSetup(setup);
+      const compMap = new Map(setup.components.map(c => [c.id, c]));
+
+      const compsHtml = setup.components.map(comp => {
+        const isExpanded = expandedCompId === comp.id;
+        const rep = comp.offers.find(o => o.id === comp.repOfferId);
+        const extKits = (coveredBy.get(comp.id) || []).filter(k => k.ownerCompId !== comp.id);
+        const compConflicts = conflicts.get(comp.id) || [];
+
+        let priceDisplay = '—';
+        let priceClass = 'comp-price';
+        let subText = comp.offers.length > 0 ? `${comp.offers.length} oferta(s)` : 'Sem ofertas';
+
+        if (comp.disabled) {
+          priceDisplay = 'Já tenho';
+          priceClass = 'comp-price muted';
+        } else if (rep) {
+          priceDisplay = formatBRL(rep.price);
+          subText = rep.isKit
+            ? `KIT • ${rep.store}`
+            : `Rep: ${rep.store}${rep.coupon ? ' • Cupom: ' + rep.coupon : ''}`;
+        } else if (extKits.length > 0) {
+          priceDisplay = 'R$ 0,00';
+          priceClass = 'comp-price kit-covered';
+          subText = `Incluso no kit ${extKits[0].offer.store}`;
+        }
+
+        const offersListHtml = comp.offers.map(o => {
+          const isRep = comp.repOfferId === o.id;
+          let kitSlotsBadge = '';
+          if (o.isKit) {
+            const names = (o.coveredCompIds || [comp.id])
+              .map(id => compMap.get(id)?.slot)
+              .filter(Boolean)
+              .join(', ');
+            kitSlotsBadge = `<div style="margin-top:4px;"><span class="badge badge-kit">KIT: ${escapeHtml(names)}</span></div>`;
+          }
+          return `
+            <div class="offer-item ${isRep ? 'is-rep' : ''} ${o.isKit ? 'is-kit' : ''}">
+              <div class="offer-top">
+                <div style="min-width:0;">
+                  <span class="offer-store">${escapeHtml(o.store)}</span>
+                  ${isRep ? '<span class="badge badge-rep" style="margin-left:6px;">Representante</span>' : ''}
+                </div>
+                <div class="offer-price">${formatBRL(o.price)}</div>
+              </div>
+              ${kitSlotsBadge}
+              ${o.model ? `<div style="font-size:13px;font-weight:650;margin-top:5px;">${escapeHtml(o.model)}</div>` : ''}
+              ${componentSpecsText(o, comp.slot) ? `<div class="muted" style="font-size:12px;margin-top:4px;">${escapeHtml(componentSpecsText(o, comp.slot))}</div>` : ''}
+              ${o.isKit && kitPartsText(o, setup) ? `<div class="muted" style="font-size:12px;margin-top:4px;"><strong>Componentes do kit:</strong> ${escapeHtml(kitPartsText(o, setup))}</div>` : ''}
+              <div class="offer-meta">
+                ${o.coupon ? `Cupom: <strong>${escapeHtml(o.coupon)}</strong>` : ''}
+                ${o.coupon && o.link ? ' • ' : ''}
+                ${o.link ? `<a href="${escapeHtml(o.link)}" target="_blank" rel="noopener">Abrir link</a>` : ''}
+                ${o.notes ? `<div style="margin-top:3px;">${escapeHtml(o.notes)}</div>` : ''}
+              </div>
+              <div class="offer-actions">
+                ${!isRep ? `<button class="btn btn-sm btn-success" onclick="setRepresentative('${comp.id}','${o.id}')">Escolher</button>` : ''}
+                <button class="btn btn-sm" onclick="openOfferModal('${comp.id}','${o.id}')">Editar</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteOfferConfirm('${comp.id}','${o.id}')">Excluir</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="comp-card ${comp.disabled ? 'disabled' : ''} ${compConflicts.length ? 'has-conflict' : ''}">
+            <div class="comp-summary" onclick="toggleCompExpand('${comp.id}')">
+              <div class="comp-info">
+                <div class="comp-slot-row">
+                  <span class="comp-slot">${escapeHtml(comp.slot)}</span>
+                  ${rep && rep.isKit ? '<span class="badge badge-kit">KIT</span>' : ''}
+                  ${compConflicts.length ? '<span class="badge badge-warn">Conflito</span>' : ''}
+                  ${comp.disabled ? '<span class="badge badge-muted">Desabilitado</span>' : ''}
+                </div>
+                <div class="comp-model">${comp.model ? escapeHtml(comp.model) : '<span class="muted">Sem modelo definido</span>'}</div>
+                <div class="comp-sub">${escapeHtml(subText)}</div>
+              </div>
+              <div class="comp-price-col">
+                <div class="${priceClass}">${priceDisplay}</div>
+                <div class="muted" style="font-size:11px;">${isExpanded ? '▲ recolher' : '▼ ofertas'}</div>
+              </div>
+            </div>
+            ${isExpanded ? `
+              <div class="comp-body">
+                ${compConflicts.map(msg => `<div class="conflict-box">⚠️ ${escapeHtml(msg)}</div>`).join('')}
+                ${comp.notes ? `<div class="muted" style="font-size:13px;margin-bottom:10px;">Obs: ${escapeHtml(comp.notes)}</div>` : ''}
+                <div class="btn-row" style="margin-bottom:10px;">
+                  <button class="btn btn-sm btn-primary" onclick="openOfferModal('${comp.id}')">+ Oferta</button>
+                  <button class="btn btn-sm" onclick="editComponentModal('${comp.id}')">Editar Slot</button>
+                  <button class="btn btn-sm" onclick="toggleDisableComp('${comp.id}')">${comp.disabled ? 'Habilitar' : 'Desabilitar'}</button>
+                </div>
+                ${offersListHtml || '<div class="muted" style="font-size:13px;">Nenhuma oferta cadastrada ainda.</div>'}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="total-banner">
+          <div class="setup-title-row">
+            <div>
+              <div class="total-label">Total do Setup</div>
+              <div class="total-value">${formatBRL(total)}</div>
+            </div>
+            <button class="btn btn-sm" onclick="openDrawer()">Trocar (${profile.setups.length})</button>
+          </div>
+          <div class="setup-title-row">
+            <h2 class="setup-title">${escapeHtml(setup.name)}</h2>
+            <div class="btn-row">
+              <button class="btn btn-sm" onclick="renameSetupPrompt()">Renomear</button>
+              <button class="btn btn-sm" onclick="duplicateSetup()">Duplicar</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteSetupConfirm()">Excluir</button>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="btn btn-sm btn-primary" onclick="exportSetupForAI('summary')">📋 Copiar Resumo (IA)</button>
+            <button class="btn btn-sm" onclick="exportSetupForAI('full')">📋 Copiar Completo (IA)</button>
+          </div>
+        </div>
+
+        ${compsHtml}
+
+        <button class="btn btn-block" onclick="addSlotPrompt()" style="margin-top:4px;">+ Adicionar Slot Extra</button>
+      `;
+    }
+
+    function getSetupParts(setup){
+      const parts={};
+      const activeKits=[];
+      setup.components.filter(c=>!c.disabled).forEach(c=>{
+        const rep=c.offers?.find(o=>o.id===c.repOfferId);
+        if(rep?.isKit) activeKits.push({owner:c,offer:rep,covered:[...new Set([c.id,...(rep.coveredCompIds||[])])]});
+      });
+      const coveredByKit=new Map();
+      activeKits.forEach(k=>k.covered.forEach(id=>{if(!coveredByKit.has(id))coveredByKit.set(id,[]);coveredByKit.get(id).push(k);}));
+      setup.components.forEach(c=>{
+        if(c.disabled)return;
+        const rep=c.offers?.find(o=>o.id===c.repOfferId)||null;
+        const kits=coveredByKit.get(c.id)||[];
+        const externalKit=kits.find(k=>k.owner.id!==c.id);
+        let effective=rep;
+        let included=null;
+        if(externalKit){
+          const details=externalKit.offer.kitParts?.[c.id];
+          if(details) included={model:details.model||'',specs:details.specs||{},fromKit:true};
+          if(rep?.isAdditionalToKit && c.slot==='Memória RAM' && included){
+            const base=included.specs||{}, extra=rep.specs||{};
+            const baseCount=Number(base.moduleCount||1), extraCount=Number(extra.moduleCount||1);
+            const baseEach=Number(base.capacityPerStick||0), extraEach=Number(extra.capacityPerStick||0);
+            const sameType=!base.ramType||!extra.ramType||String(base.ramType).toUpperCase()===String(extra.ramType).toUpperCase();
+            included.specs={...base,...extra,
+              ramType:base.ramType||extra.ramType,
+              moduleCount:baseCount+extraCount,
+              totalCapacity:(baseEach*baseCount)+(extraEach*extraCount),
+              kitIncludedModules:baseCount,
+              additionalModules:extraCount,
+              kitRamType:base.ramType||'', additionalRamType:extra.ramType||'', ramTypesMatch:sameType
+            };
+            effective={...rep,model:[included.model,rep.model].filter(Boolean).join(' + '),specs:included.specs,fromKit:true};
+          } else if(!rep || !rep.isAdditionalToKit){
+            effective=included?{model:included.model,specs:included.specs,notes:'Componente incluso no kit',price:0,fromKit:true}:null;
+          }
+        }
+        parts[c.slot]={component:c,offer:effective,kit:kits[0]||null,included};
+      });
+      return {parts,activeKits,coveredByKit};
+    }
+    function compatResult(status,title,detail){return {status,title,detail};}
+    function analyzeCompatibility(setup){
+      const {parts,activeKits}=getSetupParts(setup), out=[];
+      const get=(slot)=>parts[slot]?.offer?.specs||{};
+      const model=(slot)=>parts[slot]?.offer?.model||parts[slot]?.component?.slot||slot;
+      const has=(v)=>v!==undefined&&v!==null&&String(v).trim()!=='';
+      const add=(title,status,detail)=>out.push(compatResult(status,title,detail));
+      const cpu=get('Processador'), mb=get('Placa-mãe'), ram=get('Memória RAM'), gpu=get('Placa de vídeo'), cs=get('Gabinete'), psu=get('Fonte'), ssd=get('SSD/HD'), cooler=get('Cooler da CPU');
+      if(parts['Processador']?.offer && parts['Placa-mãe']?.offer){
+        if(has(cpu.socket)&&has(mb.socket)) add('Processador × Placa-mãe',String(cpu.socket).toLowerCase()===String(mb.socket).toLowerCase()?'ok':'bad',String(cpu.socket).toLowerCase()===String(mb.socket).toLowerCase()?`Socket ${cpu.socket} coincide. Ainda é necessário confirmar BIOS, chipset e lista de CPUs suportadas.`:`Socket diferente: CPU ${cpu.socket} e placa-mãe ${mb.socket}.`);
+        else add('Processador × Placa-mãe','unknown','Falta informar o socket de uma ou das duas peças.');
+      } else add('Processador × Placa-mãe','unknown','Cadastre ofertas representantes para CPU e placa-mãe.');
+      if(parts['Memória RAM']?.offer && parts['Placa-mãe']?.offer){
+        if(has(ram.ramType)&&has(mb.ramType)&&String(ram.ramType).toUpperCase()!==String(mb.ramType).toUpperCase()) add('Padrão RAM × Placa-mãe','bad',`${ram.ramType} não corresponde ao padrão ${mb.ramType} da placa-mãe.`);
+        else if(has(ram.ramType)&&has(mb.ramType)){
+          let detail=`Padrão ${ram.ramType} compatível com ${mb.ramType}.`;
+          if(has(mb.ramSlots)&&Number(ram.moduleCount||1)>Number(mb.ramSlots)) add('Padrão RAM × Placa-mãe','bad',`Quantidade de módulos (${ram.moduleCount}) excede os ${mb.ramSlots} slots informados.`);
+          else if(has(ram.speed)) add('Padrão RAM × Placa-mãe','warn',detail+' Frequência efetiva depende do CPU, BIOS e perfil XMP/EXPO; confirme a lista QVL.');
+          else add('Padrão RAM × Placa-mãe','ok',detail+' Confirme capacidade máxima, frequência e QVL do fabricante.');
+        } else add('Padrão RAM × Placa-mãe','unknown','Informe DDR da memória e tipo de memória suportado pela placa-mãe.');
+      } else add('Padrão RAM × Placa-mãe','unknown','Cadastre as ofertas representantes de RAM e placa-mãe.');
+      if(parts['Memória RAM']?.offer){
+        if(ram.ramTypesMatch===false) add('Módulo adicional × RAM do kit','bad',`O kit inclui ${ram.kitRamType}, mas o módulo adicional foi cadastrado como ${ram.additionalRamType}.`);
+        else if(ram.kitIncludedModules) add('Módulo adicional × RAM do kit','warn',`A análise combinou ${ram.kitIncludedModules} módulo(s) do kit com ${ram.additionalModules} módulo(s) adicional(is). Confira capacidade, frequência, latência e compatibilidade entre módulos.`);
+        const modules=Number(ram.moduleCount||1), total=Number(ram.totalCapacity||(Number(ram.capacityPerStick||0)*modules));
+        if(modules===1) add('Dual channel / distribuição da RAM','warn','Foi informado apenas um módulo. Se a plataforma suportar, considere dois módulos compatíveis para habilitar dual channel.');
+        else if(modules>1) add('Dual channel / distribuição da RAM','warn',`${modules} módulos informados. Confira instalação nos slots recomendados (geralmente A2/B2) e compatibilidade entre módulos.`);
+        if(has(total)&&has(mb.maxMemory)&&total>Number(mb.maxMemory)) add('Capacidade total de RAM','bad',`${total} GB excedem o máximo informado de ${mb.maxMemory} GB pela placa-mãe.`);
+      }
+      if(parts['Placa de vídeo']?.offer && parts['Gabinete']?.offer){
+        if(has(gpu.length)&&has(cs.gpuClearance)) add('GPU × Gabinete',Number(gpu.length)<=Number(cs.gpuClearance)?'ok':'bad',Number(gpu.length)<=Number(cs.gpuClearance)?`Comprimento ${gpu.length} mm dentro do limite de ${cs.gpuClearance} mm. Verifique também espessura e radiadores.`:`GPU mede ${gpu.length} mm, mas o gabinete informa limite de ${cs.gpuClearance} mm.`);
+        else add('GPU × Gabinete','unknown','Informe o comprimento exato da GPU e o espaço máximo de GPU do gabinete.');
+      } else add('GPU × Gabinete','unknown','Cadastre GPU e gabinete para verificar dimensões.');
+      if(parts['Placa de vídeo']?.offer && parts['Gabinete']?.offer && has(gpu.slotsOccupied) && has(cs.expansionSlots)) add('Espessura GPU × Gabinete',Number(gpu.slotsOccupied)<=Number(cs.expansionSlots)?'ok':'bad',`${gpu.slotsOccupied} slot(s) ocupados pela GPU; gabinete informa ${cs.expansionSlots} slot(s) disponíveis.`);
+      if(parts['Placa-mãe']?.offer && parts['Gabinete']?.offer && has(mb.formFactor) && has(cs.boardSupport)){
+        const supported=String(cs.boardSupport).toLowerCase().replace(/\s/g,'').split(/[;,/]+/);
+        add('Formato da placa-mãe × Gabinete',supported.includes(String(mb.formFactor).toLowerCase().replace(/\s/g,''))?'ok':'bad',supported.includes(String(mb.formFactor).toLowerCase().replace(/\s/g,''))?`${mb.formFactor} consta entre os formatos suportados.`:`Gabinete informa suporte a ${cs.boardSupport}, mas a placa-mãe é ${mb.formFactor}.`);
+      }
+      if(parts['Fonte']?.offer){
+        if(has(psu.wattage)&&has(gpu.powerDraw)&&has(cpu.tdp)){
+          const estimate=Number(psu.wattage), demand=Number(gpu.powerDraw)+Number(cpu.tdp)+100;
+          if(estimate<Number(gpu.powerDraw)+Number(cpu.tdp)) add('Fonte × Componentes','bad',`Potência nominal (${estimate} W) abaixo apenas da soma de GPU + TDP da CPU (${Number(gpu.powerDraw)+Number(cpu.tdp)} W), sem contar o restante do sistema.`);
+          else if(estimate<demand) add('Fonte × Componentes','warn',`Margem apertada: GPU + TDP da CPU + reserva básica estimada = ${demand} W; fonte de ${estimate} W. Avalie consumo real, qualidade e recomendação do fabricante.`);
+          else add('Fonte × Componentes','warn',`Potência nominal acima da estimativa simplificada (${demand} W), mas ainda é preciso conferir qualidade, picos de consumo e conectores (${gpu.powerConnector||'não informado'}).`);
+        } else add('Fonte × Componentes','unknown','Informe potência da fonte, consumo da GPU e TDP da CPU para uma estimativa.');
+      } else add('Fonte × Componentes','unknown','Cadastre uma oferta representante de fonte.');
+      if(parts['Fonte']?.offer && parts['Placa de vídeo']?.offer && has(gpu.powerConnector)){
+        const available=String(psu.connector||'').toLowerCase(),needed=String(gpu.powerConnector).toLowerCase();
+        if(available&&available.includes(needed)) add('Conector da GPU × Fonte','ok',`Conector ${gpu.powerConnector} consta nos dados da fonte. Confirme quantidade e cabo nativo/adaptador.`);
+        else if(available) add('Conector da GPU × Fonte','bad',`GPU exige ${gpu.powerConnector}, mas a fonte informa: ${psu.connector}.`);
+        else add('Conector da GPU × Fonte','unknown',`GPU exige ${gpu.powerConnector}; informe os conectores disponíveis na fonte.`);
+      }
+      if(parts['Kit de Fans']?.offer && parts['Placa-mãe']?.offer){
+        const fan=get('Kit de Fans'), fanConn=String(fan.connector||'').toLowerCase();
+        if(has(fan.fanCount)&&has(mb.fanHeaders)&&Number(fan.fanCount)>Number(mb.fanHeaders)&&!fan.controller) add('Quantidade de fans × Headers','warn',`${fan.fanCount} fans para ${mb.fanHeaders} header(s) informados. Pode ser necessária controladora ou hub alimentado.`);
+        if(/argb\s*5v|5v\s*3.pin|3.pin\s*5v/.test(fanConn)&&Number(mb.argbHeaders||0)===0&&!fan.controller) add('Fans RGB/ARGB × Placa-mãe','warn','Fans indicam ARGB 5V, mas a placa não informa header ARGB e não há controladora cadastrada.');
+        else if(/rgb\s*12v|12v\s*4.pin|4.pin\s*12v/.test(fanConn)&&Number(mb.rgbHeaders||0)===0&&!fan.controller) add('Fans RGB/ARGB × Placa-mãe','warn','Fans indicam RGB 12V, mas a placa não informa header RGB e não há controladora cadastrada.');
+        else if(/argb|rgb/.test(fanConn)) add('Fans RGB/ARGB × Placa-mãe','warn','Confira tensão e pinagem: ARGB 5V de 3 pinos não é intercambiável com RGB 12V de 4 pinos.');
+        else add('Fans × Placa-mãe','unknown','Informe tipo de iluminação/conector e headers disponíveis na placa-mãe.');
+      }
+      if(parts['SSD/HD']?.offer && parts['Placa-mãe']?.offer){
+        const nvme=/nvme|pcie/i.test(String(ssd.storageType||'')+' '+String(ssd.interface||''));
+        if(nvme&&has(mb.m2Slots)) add('SSD × Placa-mãe',Number(mb.m2Slots)>0?'warn':'bad',Number(mb.m2Slots)>0?`A placa informa ${mb.m2Slots} slot(s) M.2. Confirme se o slot aceita NVMe e o tamanho físico do SSD.`:'A placa informa nenhum slot M.2; verifique outra interface ou adaptador.');
+        else if(/sata/i.test(String(ssd.storageType||'')+' '+String(ssd.interface||''))) add('SSD × Placa-mãe','warn','Interface SATA detectada. Confirme portas disponíveis e eventuais compartilhamentos de pistas/portas no manual.');
+        else add('SSD × Placa-mãe','unknown','Informe se o armazenamento é SATA ou NVMe e a interface da placa-mãe.');
+      } else add('SSD × Placa-mãe','unknown','Cadastre SSD/HD e placa-mãe para analisar interface e slots.');
+      if(parts['Cooler da CPU']?.offer && parts['Processador']?.offer){
+        const supports=String(cooler.socketSupport||'').toUpperCase();
+        if(has(cpu.socket)&&supports){
+          const compatible=supports.split(/[,/; ]+/).filter(Boolean).includes(String(cpu.socket).toUpperCase());
+          if(!compatible) add('Cooler × Processador','bad',`O cooler não lista ${cpu.socket} entre os sockets suportados (${cooler.socketSupport}).`);
+          else if(has(cooler.height)&&has(cs.coolerClearance)) add('Cooler × Gabinete',Number(cooler.height)<=Number(cs.coolerClearance)?'ok':'bad',Number(cooler.height)<=Number(cs.coolerClearance)?`Altura ${cooler.height} mm dentro do limite ${cs.coolerClearance} mm.`:`Cooler de ${cooler.height} mm excede o limite de ${cs.coolerClearance} mm.`);
+          else add('Cooler × Processador','warn',`Socket ${cpu.socket} listado pelo cooler. Confirme capacidade térmica e espaço físico.`);
+          if(has(cooler.tdpRating)&&has(cpu.tdp)&&Number(cooler.tdpRating)<Number(cpu.tdp)) add('Capacidade térmica do cooler','warn',`Cooler informa ${cooler.tdpRating} W e o processador tem TDP declarado de ${cpu.tdp} W. TDPs não são métricas perfeitamente equivalentes; confirme testes e recomendação do fabricante.`);
+        } else add('Cooler × Processador','unknown','Informe socket do CPU e sockets suportados pelo cooler.');
+      } else add('Cooler × Processador','unknown','Cadastre cooler e processador para verificar suporte.');
+      const kitSlots=activeKits.flatMap(k=>k.covered.map(id=>setup.components.find(c=>c.id===id)?.slot).filter(Boolean));
+      if(activeKits.length) add('Composição dos kits','warn',`Foram identificados ${activeKits.length} kit(s) cobrindo: ${[...new Set(kitSlots)].join(', ')}. Os detalhes estruturados dos componentes inclusos foram usados quando cadastrados; componentes sem detalhes permanecem não verificados. Ofertas marcadas como adicionais são consideradas separadamente.`);
+      return out;
+    }
+    function renderCompatibilityTab(container){
+      const setup=getActiveSetup();
+      if(!setup){container.innerHTML='<div class="card">Nenhum setup selecionado.</div>';return;}
+      const results=analyzeCompatibility(setup);
+      const count=(s)=>results.filter(x=>x.status===s).length;
+      const labels={ok:'Compatível',warn:'Atenção',bad:'Incompatível',unknown:'Não verificado'};
+      const classes={ok:'status-ok',warn:'status-warn',bad:'status-bad',unknown:'status-unknown'};
+      container.innerHTML=`
+        <div class="total-banner"><div class="total-label">Análise do setup</div><h2 class="setup-title" style="font-size:20px;margin:4px 0;">🧩 ${escapeHtml(setup.name)}</h2><p class="muted" style="font-size:12px;margin:0;">Verificação local baseada somente nos dados cadastrados. Não substitui o manual nem a validação do fabricante.</p></div>
+        <div class="compat-stat-grid">
+          <div class="compat-stat"><strong class="text-success">${count('ok')}</strong><small>Compatíveis</small></div>
+          <div class="compat-stat"><strong class="text-warning">${count('warn')}</strong><small>Atenção</small></div>
+          <div class="compat-stat"><strong class="text-danger">${count('bad')}</strong><small>Incompatíveis</small></div>
+        </div>
+        <div class="card"><div class="card-header"><strong>Resultado das verificações</strong><button class="btn btn-sm" onclick="render()">↻ Reanalisar</button></div>
+        ${results.map(r=>`<div class="compat-item"><div class="compat-item-top"><strong>${escapeHtml(r.title)}</strong><span class="status-pill ${classes[r.status]}">${labels[r.status]}</span></div><div class="muted" style="font-size:13px;margin-top:7px;">${escapeHtml(r.detail)}</div></div>`).join('')}</div>
+        <div class="notice">⚠️ Socket igual não garante suporte de BIOS. Potência estimada não certifica qualidade da fonte. Dimensões, conectores, QVL, limites de headers e compartilhamento de pistas devem ser conferidos no manual do modelo exato.</div>
+        <button class="btn btn-primary btn-block" onclick="currentTab='setup';render();">← Voltar ao setup</button>`;
+    }
+    let catalogSearch='';
+    function openCatalogAddModal(){
+      const slots=DEFAULT_SLOTS.filter(x=>!['Monitor','Teclado','Mouse'].includes(x));
+      openModal(`<div class="modal-header"><h3 class="modal-title">Adicionar ao catálogo local</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>
+        <div class="field"><label>Categoria</label><select class="select" id="catalogSlot">${slots.map(x=>`<option>${escapeHtml(x)}</option>`).join('')}</select></div>
+        <div class="field"><label>Marca</label><input class="input" id="catalogBrand" placeholder="Ex.: ASUS, AMD, Kingston"></div>
+        <div class="field"><label>Modelo exato</label><input class="input" id="catalogModel" placeholder="Nome/modelo completo"></div>
+        <div id="catalogSpecFields" class="spec-section"></div>
+        <div class="field"><label>Observações / fonte dos dados</label><textarea class="textarea" id="catalogNote" placeholder="Ex.: revisar BIOS, revisão da placa, link do fabricante..."></textarea></div>
+        <div class="btn-row"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" id="saveCatalogItem">Salvar no catálogo</button></div>`);
+      const slot=document.getElementById('catalogSlot'), fields=document.getElementById('catalogSpecFields');
+      function draw(){fields.innerHTML=(SPEC_FIELDS[slot.value]||[]).map(f=>specFieldHtml(f,{})).join('')||'<span class="muted">Sem campos técnicos predefinidos.</span>';}
+      slot.onchange=draw;draw();
+      document.getElementById('saveCatalogItem').onclick=()=>{
+        const model=document.getElementById('catalogModel').value.trim(),brand=document.getElementById('catalogBrand').value.trim();
+        if(!model)return showToast('Informe o modelo exato.');
+        const specs={};fields.querySelectorAll('.spec-input').forEach(el=>{if(el.value!=='')specs[el.dataset.spec]=el.value;});
+        const list=state.hardwareCatalog||(state.hardwareCatalog=[]);
+        if(getHardwareCatalog().some(x=>x.slot===slot.value&&x.model.toLowerCase()===model.toLowerCase()))return showToast('Esse modelo já existe no catálogo.');
+        list.push({id:uid(),slot:slot.value,brand,model,specs,note:document.getElementById('catalogNote').value.trim(),custom:true});
+        saveState();closeModal();render();showToast('Modelo adicionado ao catálogo local!');
+      };
+    }
+    function renderCatalogTab(container){
+      const all=getHardwareCatalog();
+      container.innerHTML=`<div class="card"><div class="card-header"><strong>🗃️ Catálogo local de hardware</strong><span class="badge">${all.length} modelos</span></div><p class="muted" style="font-size:13px;">Funciona offline. Os modelos adicionados por você ficam no backup do aplicativo.</p><div class="field"><input class="input" id="catalogSearch" placeholder="Pesquisar modelo, marca ou categoria..." value="${escapeHtml(catalogSearch)}"></div><button class="btn btn-primary btn-block" onclick="openCatalogAddModal()">＋ Adicionar modelo manualmente</button></div>
+        <div id="catalogResults"></div>
+        <div class="notice">Os modelos de referência são uma base inicial, não um catálogo completo. Dados não preenchidos não são presumidos; confirme sempre SKU, revisão e documentação oficial.</div>`;
+      const inp=document.getElementById('catalogSearch'), results=document.getElementById('catalogResults');
+      function updateResults(){
+        const q=(catalogSearch||'').trim().toLowerCase();
+        const filtered=all.filter(x=>!q||`${x.brand} ${x.model} ${x.slot}`.toLowerCase().includes(q));
+        const groups=DEFAULT_SLOTS.filter(slot=>filtered.some(x=>x.slot===slot));
+        results.innerHTML=groups.map(slot=>`<div class="card"><strong>${escapeHtml(slot)}</strong>${filtered.filter(x=>x.slot===slot).map(x=>`<div class="catalog-item"><div style="font-weight:700;">${escapeHtml(x.brand?x.brand+' ':'')}${escapeHtml(x.model)}</div><small>${x.custom?'Cadastro personalizado':'Modelo de referência'}${x.note?' • '+escapeHtml(x.note):''}</small><div class="muted" style="font-size:12px;margin-top:6px;">${escapeHtml(componentSpecsText({specs:x.specs},x.slot)||'Sem especificações preenchidas')}</div>${x.custom?`<button class="btn btn-sm btn-danger" style="margin-top:8px;" onclick="deleteCatalogItem('${x.id}')">Remover do catálogo</button>`:''}</div>`).join('')}</div>`).join('')||'<div class="card muted">Nenhum modelo encontrado.</div>';
+      }
+      inp.addEventListener('input',e=>{catalogSearch=e.target.value;updateResults();});
+      updateResults();
+    }
+    function deleteCatalogItem(id){if(!confirm('Remover este modelo personalizado do catálogo? As ofertas já cadastradas não serão apagadas.'))return;state.hardwareCatalog=(state.hardwareCatalog||[]).filter(x=>x.id!==id);saveState();render();}
+
+    function renderSalesTab(container) {
+      const profile = getActiveProfile();
+      const stats = analyzeSales(profile);
+
+      const goalOptions = profile.setups.map(s => {
+        const t = analyzeSetup(s).total;
+        return `<option value="${s.id}" ${s.id === profile.goalSetupId ? 'selected' : ''}>${escapeHtml(s.name)} (${formatBRL(t)})</option>`;
+      }).join('');
+
+      const salesHtml = profile.sales.map(item => {
+        const profit = item.status === 'vendido' ? (parseBRL(item.salePrice) - parseBRL(item.cost)) : null;
+        const badgeClass = item.status === 'vendido' ? 'badge-rep' : (item.status === 'anunciado' ? 'badge-accent' : 'badge-muted');
+        const statusLabel = item.status === 'vendido' ? 'Vendido' : (item.status === 'anunciado' ? 'Anunciado' : 'Em estoque');
+        return `
+          <div class="sale-card">
+            <div class="sale-top">
+              <div style="min-width:0;">
+                <div style="font-weight:700;font-size:15px;">${escapeHtml(item.name)}</div>
+                <div class="muted" style="font-size:12.5px;margin-top:2px;">
+                  Custo: <strong>${formatBRL(item.cost)}</strong>
+                  ${item.salePrice ? ` • Venda${item.status === 'vendido' ? '' : ' esp.'}: <strong>${formatBRL(item.salePrice)}</strong>` : ''}
+                  ${item.date ? ` • ${escapeHtml(item.date)}` : ''}
+                </div>
+                ${profit !== null ? `<div style="font-size:12.5px;margin-top:2px;" class="${profit >= 0 ? 'text-success' : 'text-danger'}">Lucro: <strong>${formatBRL(profit)}</strong></div>` : ''}
+              </div>
+              <span class="badge ${badgeClass}">${statusLabel}</span>
+            </div>
+            <div class="btn-row" style="margin-top:8px;">
+              <button class="btn btn-sm" onclick="openSaleModal('${item.id}')">Editar</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteSaleConfirm('${item.id}')">Excluir</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Total Gasto</div>
+            <div class="stat-val">${formatBRL(stats.totalSpent)}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Total Vendido</div>
+            <div class="stat-val text-success">${formatBRL(stats.totalSold)}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Lucro Realizado</div>
+            <div class="stat-val ${stats.profit >= 0 ? 'text-success' : 'text-danger'}">${formatBRL(stats.profit)}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Saldo Disponível</div>
+            <div class="stat-val ${stats.availableBalance >= 0 ? 'text-success' : 'text-danger'}">${formatBRL(stats.availableBalance)}</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header" style="margin-bottom:6px;">
+            <strong style="font-size:15px;">🎯 Meta de Setup</strong>
+          </div>
+          <div class="field">
+            <select class="select" onchange="changeGoalSetup(this.value)">${goalOptions}</select>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:${stats.progressPct.toFixed(1)}%;"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;flex-wrap:wrap;gap:6px;">
+            <span>Meta: <strong>${formatBRL(stats.goalPrice)}</strong></span>
+            <span>Juntei: <strong>${formatBRL(Math.max(0, stats.availableBalance))}</strong></span>
+            <span class="${stats.missing === 0 ? 'text-success' : 'text-warning'}">
+              ${stats.missing === 0 ? '🎉 Meta atingida!' : `Falta: <strong>${formatBRL(stats.missing)}</strong>`}
+            </span>
+          </div>
+          <div class="muted" style="font-size:12.5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+            Previsão se vender tudo em estoque/anunciado (+${formatBRL(stats.projectedStockSale)}):
+            <strong style="color:#fff;">${formatBRL(stats.projectedBalance)}</strong>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-bottom:12px;">
+          <button class="btn btn-primary btn-block" onclick="openSaleModal()">+ Cadastrar Peça / PC de Revenda</button>
+        </div>
+
+        ${salesHtml || '<div class="card muted">Nenhum item de revenda cadastrado neste perfil ainda.</div>'}
+      `;
+    }
+
+    function renderRefTab(container) {
+      const lines = (state.referenceText || '').split('\n');
+      const query = refSearch.trim().toLowerCase();
+      const filtered = query ? lines.filter(l => l.toLowerCase().includes(query)) : [];
+      container.innerHTML = `
+        <div class="card">
+          <h3 style="margin:0 0 8px;">📚 Dados de Referência (CPUs / GPUs)</h3>
+          <p class="muted" style="font-size:13px;margin:0 0 10px;">Cole listas ou tabelas para pesquisar offline.</p>
+          <div class="field"><input class="input" id="refSearchInput" placeholder="🔎 Pesquisar na lista..." value="${escapeHtml(refSearch)}" /></div>
+          <div id="refSearchResults" class="offer-item mono ${query?'':'hidden'}" style="max-height:220px;overflow:auto;white-space:pre-wrap;">${filtered.length ? escapeHtml(filtered.join('\n')) : 'Nenhum resultado encontrado.'}</div>
+          <div class="field" style="margin-top:10px;"><label>Conteúdo salvo</label><textarea class="textarea mono" id="refTextArea" style="min-height:260px;white-space:pre-wrap;" placeholder="Cole aqui seus dados de referência...">${escapeHtml(state.referenceText || '')}</textarea></div>
+          <button class="btn btn-primary btn-block" id="btnSaveRef">Salvar Referência</button>
+          <button class="btn btn-block" id="btnCopyRef" style="margin-top:8px;">Copiar como texto puro</button>
+        </div>`;
+      const input=document.getElementById('refSearchInput');
+      let timer=null;
+      input.addEventListener('input',e=>{
+        refSearch=e.target.value;
+        clearTimeout(timer);
+        timer=setTimeout(()=>{
+          const q=refSearch.trim().toLowerCase();
+          const matches=q?lines.filter(l=>l.toLowerCase().includes(q)):[];
+          const box=document.getElementById('refSearchResults');
+          if(!box)return;
+          box.classList.toggle('hidden',!q);
+          box.textContent=matches.length?matches.join('\n'):'Nenhum resultado encontrado.';
+        },180);
+      });
+      document.getElementById('btnSaveRef').onclick=()=>{
+        state.referenceText=normalizePastedText(document.getElementById('refTextArea').value);
+        saveState(); showToast('Referência salva!');
+      };
+      document.getElementById('btnCopyRef').onclick=()=>copyTextToClipboard(document.getElementById('refTextArea').value,'Texto puro copiado');
+    }
+
+        function renderBackupTab(container) {
+      container.innerHTML = `
+        <div class="notice">
+          ⚠️ Os dados ficam salvos apenas neste navegador (<strong>localStorage</strong>). Limpar os dados do navegador apaga tudo — faça backup regularmente.
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 10px;">💾 Backup dos Dados</h3>
+          <div class="btn-row" style="flex-direction:column;">
+            <button class="btn btn-primary btn-block" onclick="exportBackup()">⬇️ Exportar Backup (.json)</button>
+            <button class="btn btn-block" onclick="document.getElementById('importFileInput').click()">⬆️ Importar Backup (.json)</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 6px;">Resumo do Armazenamento</h3>
+          <div class="muted" style="font-size:13.5px;">
+            Perfis: <strong>${state.profiles.length}</strong><br/>
+            Setups totais: <strong>${state.profiles.reduce((a, p) => a + p.setups.length, 0)}</strong><br/>
+            Itens de revenda: <strong>${state.profiles.reduce((a, p) => a + p.sales.length, 0)}</strong>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      renderProfileSelect();
+      const container = document.getElementById('mainContent');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === currentTab);
+      });
+
+      if (currentTab === 'setup') renderSetupTab(container);
+      else if (currentTab === 'compat') renderCompatibilityTab(container);
+      else if (currentTab === 'catalog') renderCatalogTab(container);
+      else if (currentTab === 'sales') renderSalesTab(container);
+      else if (currentTab === 'ref') renderRefTab(container);
+      else if (currentTab === 'backup') renderBackupTab(container);
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentTab = btn.dataset.tab;
+        render();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+    });
+
+
+    function runPasteRegressionTests() {
+      const flattenedGpu='🖥️ GPU ½⭐ Modelo: RTX 3060 12GB VRAM: 12 GDDR6 Observação / Revenda: usada';
+      const flattenedCpu='⚙️ CPU ⭐⭐ Modelo: Ryzen 5 5500 Socket: AM4 Núcleos / Threads: 6 / 12';
+      console.assert(normalizePastedText('GPU anterior '+flattenedGpu).includes('\n🖥️'), 'GPU flatten regression');
+      console.assert(normalizePastedText('CPU anterior '+flattenedCpu).includes('\n⚙️'), 'CPU flatten regression');
+      console.assert(normalizePastedText('linha 1\n\nlinha 2').includes('\n\n'), 'Preservar linhas vazias');
+    }
+    runPasteRegressionTests();
+
+    function migrateLegacySlotSpecs() {
+      let changed = false;
+      const profiles = state.profiles || [];
+      profiles.forEach(profile => (profile.setups || []).forEach(setup => (setup.components || []).forEach(comp => {
+        if (!comp.specs || !Object.keys(comp.specs).length) return;
+        const target = comp.offers?.find(o => o.id === comp.repOfferId) || comp.offers?.[0];
+        if (target) {
+          target.specs = { ...(comp.specs || {}), ...(target.specs || {}) };
+          if (!target.model && comp.model) target.model = comp.model;
+        }
+        delete comp.specs;
+        changed = true;
+      })));
+      if (changed) saveState();
+    }
+
+    migrateLegacySlotSpecs();
+    // Inicializa
+    render();
+  </script>
+</body>
+</html>
